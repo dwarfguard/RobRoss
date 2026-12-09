@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "routes": {
+    "mondrian": {
+      "scripts": ["Image_Process/mondrian/mondrian_generator.py", "Image_Process/mondrian/generate_painting_paths.py"],
+      "tests": "Image_Process/mondrian/tests",
+      "requirements": null
+    },
+    "sketch": {
+      "scripts": ["Image_Process/sketch/generate_sketch_paths.py"],
+      "tests": null,
+      "requirements": "requirements/images.txt"
+    },
+    "image_to_mondrian": {
+      "scripts": ["Image_Process/image_to_mondrian/generate_painting_paths.py"],
+      "tests": "Image_Process/image_to_mondrian/tests",
+      "requirements": "requirements/images.txt"
+    },
+    "gemini_mondrian": {
+      "scripts": ["Image_Process/gemini_mondrian/generate_painting_paths.py"],
+      "tests": "Image_Process/gemini_mondrian/tests",
+      "requirements": "requirements/gemini.txt"
+    },
+    "line_art": {
+      "scripts": ["Image_Process/line_art/generate_line_art_paths.py"],
+      "tests": "Image_Process/line_art/tests",
+      "requirements": "requirements/images.txt"
+    }
+  },
+  "copied_modules": {
+    "Image_Process/image_to_mondrian/path_validation.py": ["Image_Process/gemini_mondrian/path_validation.py", "Image_Process/sketch/path_validation.py", "Image_Process/line_art/path_validation.py", "Image_Process/mondrian/path_validation.py"],
+    "Image_Process/image_to_mondrian/path_ordering.py": ["Image_Process/gemini_mondrian/path_ordering.py", "Image_Process/sketch/path_ordering.py", "Image_Process/line_art/path_ordering.py"],
+    "Image_Process/image_to_mondrian/region_fill.py": ["Image_Process/gemini_mondrian/region_fill.py"],
+    "Image_Process/image_to_mondrian/border_tracing.py": ["Image_Process/gemini_mondrian/border_tracing.py"]
+  }
+}

@@ -160,7 +160,7 @@ robot controller.
 ## Not in scope here
 
 No ROS2/micro-ROS integration, no changes to `ros2/robross_painter` or
-`docs/painting-paths-format.md`. Those are separate follow-up work once
+`docs/reference/painting-paths-format.md`. Those are separate follow-up work once
 there's a decision on where the gripper physically mounts and whether it
 reuses the `lower_tool`/`lift_tool` command semantics or gets its own new
 command type.

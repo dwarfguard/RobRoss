@@ -78,7 +78,7 @@ Prototype v1 is successful if the team can demonstrate the following:
 
 The July 31 hardware demonstration satisfies this supervised execution milestone. Current Aubo
 evidence and remaining unattended-operation work are recorded in the
-[current status](aubo-painting-current-status-2026-07-31.md).
+[July 31 historical status](../history/2026-07-31-hardware-status.md).
 
 The minimum successful hardware demo is:
 
@@ -373,8 +373,8 @@ python3 Image_Process/mondrian/generate_curve_test.py
 ```
 
 Compare the executed S-curve, circle, sine squiggle, and sharp-corner path
-against `output/curve_test_preview.svg`. The executable commands are stored in
-`output/curve_test_paths.json` using the same `paint_path` format as traced
+against `output/demo_v1_a4_pen/curve_test_preview.svg`. The executable commands are stored in
+`output/demo_v1_a4_pen/curve_test_paths.json` using the same `paint_path` format as traced
 artwork.
 
 Do not run the full path until the team confirms orientation, scale, contact height, and safety.
@@ -438,8 +438,8 @@ Before changing code, read:
 
 ```text
 README.md
-docs/Rob_Ross_Prototype_v1.md
-docs/painting-paths-format.md
+docs/requirements/prototype-v1.md
+docs/reference/painting-paths-format.md
 Image_Process/mondrian/README.md
 configs/demo_v1_a4_pen.json
 ```

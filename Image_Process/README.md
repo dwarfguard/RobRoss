@@ -6,10 +6,10 @@ its scripts, tests, and documentation.
 | Module | Purpose | Status |
 | --- | --- | --- |
 | [mondrian](mondrian/README.md) | Generate Mondrian-style artwork, robot paths, and SVG previews. | Active Demo v1 pipeline |
-| [sketch](sketch/README.md) | Canny-edge outline tracing of source images → painting paths. | Active |
-| [image_to_mondrian](image_to_mondrian/README.md) | Photo quantized to 5-color palette, region-filled with black grid lines. | Active |
-| [gemini_mondrian](gemini_mondrian/README.md) | Gemini image-to-image Mondrian restyle + standalone vectorization. | Active |
-| [line_art](line_art/README.md) | Clean line-art/illustration tracing via threshold + skeletonize (not Canny). | Active |
+| [sketch](sketch/README.md) | Canny-edge outline tracing of source images → painting paths. | Optional software route |
+| [image_to_mondrian](image_to_mondrian/README.md) | Photo quantized to 5-color palette, region-filled with black grid lines. | Optional software route |
+| [gemini_mondrian](gemini_mondrian/README.md) | Gemini image-to-image Mondrian restyle + standalone vectorization. | Optional software route |
+| [line_art](line_art/README.md) | Clean line-art/illustration tracing via threshold + skeletonize (not Canny). | Optional software route |
 
 New generation approaches should be added as sibling directories instead of
 being folded into `mondrian/`.

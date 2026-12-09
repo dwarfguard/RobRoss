@@ -1,3 +1,8 @@
+> Navigation update (2026-12-09): read [current status](docs/STATUS.md),
+> [owner review](docs/OWNER_REVIEW.md), and [the project map](docs/PROJECT_MAP.md).
+> The July hardware report is historical. Use `tools/robross.py` for isolated
+> software checks and local generation; preserve existing direct route CLIs.
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
@@ -45,7 +50,7 @@ mismatched configs silently mix profiles or fail to find the plan.
 millimeters (origin top-left, x right, y down) — **not** direct robot motor code. The ROS 2
 adapter (`ros2/robross_painter`) is the only place that translates these into actual robot motion,
 and robot calibration (taught paper corners, safe/contact Z height, tool offsets, home pose) lives
-there (`config/demo_v1_rviz.yaml`), never inside the artwork/path configs. Preserve this
+there (`config/` profiles plus a session-specific taught canvas YAML), never inside the artwork/path configs. Preserve this
 separation between artwork generation, path generation, validation, and robot execution.
 
 ### Route summaries
@@ -67,7 +72,7 @@ separation between artwork generation, path generation, validation, and robot ex
   deliberately simpler than image_to_mondrian's (no bilateral filtering, no chroma gating,
   no face protection) because Gemini's output is already clean and flat-colored.
   `region_fill.py`/`border_tracing.py`/`path_ordering.py`/`path_validation.py` are copied
-  byte-for-byte from image_to_mondrian (pure geometry, no real-photo assumptions). Full
+  with equivalent implementations from image_to_mondrian (pure geometry, no real-photo assumptions). Full
   architecture at `Image_Process/gemini_mondrian/README.md`.
 - **line_art/**: For already-clean line-art/technical-illustration input (not a photo) — fixed
   luminance threshold → `skimage.morphology.skeletonize` → pixel-graph walk to centerlines → spur
@@ -76,10 +81,10 @@ separation between artwork generation, path generation, validation, and robot ex
   of one true centerline. Emits one `paint_path` (continuous polyline) per traced line, unlike
   `sketch/`'s per-segment `paint_stroke`. Full architecture at `Image_Process/line_art/README.md`.
 
-### Byte-for-byte copied modules
+### Copied geometry implementations
 
-These modules are maintained as exact copies across route folders (see file-top comments for the
-canonical source). The route self-contained architecture intentionally duplicates rather than
+These modules are maintained with equivalent implementations (file headers may differ) across route folders (see file-top comments for the
+canonical source). `python tools/robross.py check` compares ASTs to catch drift. The route self-contained architecture intentionally duplicates rather than
 shares them — each route folder is a standalone pipeline that doesn't import from sibling folders:
 
 | Module | Canonical source | Copies in |
@@ -124,7 +129,7 @@ python3 Image_Process/gemini_mondrian/generate_painting_paths.py --config config
 # line_art route — trace an already-clean line-art/illustration image
 python3 Image_Process/line_art/generate_line_art_paths.py --config configs/line_art_demo_a4.json
 
-# Test line — single 50mm first-contact stroke (docs/hardware_run_guide.md)
+# Test line — single 50mm first-contact stroke (docs/guides/hardware-run.md)
 python3 Image_Process/mondrian/generate_test_line.py
 
 # Test suites
@@ -165,7 +170,7 @@ three-terminal fake-hardware RViz flow is documented in `README.md` ("ROS 2 Aubo
 
 - **`generate_curve_test.py`** — generates a deterministic post-contact hardware test card with
   an S-curve, closed circle, sine squiggle, and sharp corners as four separate `paint_path`
-  commands. Fixed outputs are `curve_test_paths.json` and `curve_test_preview.svg`.
+  commands. Output names are `curve_test_paths.json` and `curve_test_preview.svg` inside the selected config's `output.directory` (normally `output/demo_v1_a4_pen/`).
 - **`tests/`** — `context.py` adds `Image_Process/mondrian/` to `sys.path` (scripts there import
   each other as top-level modules, not a package), matching how the scripts are run from the repo
   root. Import it first in new test files the same way the existing `test_*.py` files do.
@@ -196,7 +201,7 @@ Config field references live in each route's README.
 - `configs/` — pipeline config profiles (see above).
 - `docs/` — `Rob_Ross_Prototype_v1.md` (current prototype source of truth),
   `painting-paths-format.md` (path JSON schema), `hardware_run_guide.md` (staged real-arm
-  workflow), and `aubo-painting-current-status-2026-07-31.md` (current hardware evidence).
+  workflow), and `docs/history/2026-07-31-hardware-status.md` (historical hardware evidence; current assessment in `docs/STATUS.md`).
 - `Image_Process/` — one subfolder per artwork-generation algorithm. New generation approaches
   get their own sibling subfolder rather than growing inside an existing one. See
   `Image_Process/README.md` for the module index.
@@ -241,7 +246,7 @@ Config field references live in each route's README.
 - `image_to_mondrian/face_protection.py`'s `mediapipe` dependency is optional (default off),
   imported lazily inside the one function that needs it. Don't reach for an ML dependency elsewhere
   in this repo without confirming the classical approach has a real ceiling.
-- Update the relevant Markdown (`README.md`, route READMEs, `docs/painting-paths-format.md`)
+- Update the relevant Markdown (`README.md`, route READMEs, `docs/reference/painting-paths-format.md`)
   whenever behavior or project decisions change; these docs are living references, not one-off notes.
 - Importing in tests: each route's `tests/context.py` adds the parent module directory to
   `sys.path` (scripts import each other as top-level modules, not a package). Import it first in

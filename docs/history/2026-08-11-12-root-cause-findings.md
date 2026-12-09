@@ -1,3 +1,8 @@
+> Historical investigation. Original absolute paths identify external evidence
+> and are retained literally; `output/robot_detail.json` is now preserved at
+> `output/experiments/robot_detail.json`. Raw bags and host logs are not included.
+> Read [STATUS](../STATUS.md) for current qualification gaps.
+
 # Root-Cause Findings: 2026-08-11 and 2026-08-12 Hardware Bags
 
 **Date investigated and updated:** 2026-08-12

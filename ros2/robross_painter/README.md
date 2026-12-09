@@ -9,8 +9,8 @@ fake-hardware testing in RViz and calibrated real-arm operation.
 | --- | --- |
 | This README | Build context, RViz workflow, and canvas teaching |
 | [Configuration reference](REFERENCE.md) | Profiles, parameters, collision model, and motion checks |
-| [Hardware run guide](../../docs/hardware_run_guide.md) | Required real-arm procedure and abort rules |
-| [Path format](../../docs/painting-paths-format.md) | Canvas coordinates and command schema |
+| [Hardware run guide](../../docs/guides/hardware-run.md) | Required real-arm procedure and abort rules |
+| [Path format](../../docs/reference/painting-paths-format.md) | Canvas coordinates and command schema |
 
 The repository [root README](../../README.md) contains the workspace import and
 build instructions. This package is built from
@@ -255,7 +255,7 @@ ros2 launch robross_painter paint.launch.py \
 ```
 
 Use `output/demo_v1_a4_pen/test_line_paths.json` instead for the 50 mm line, or
-`output/curve_test_paths.json` for the post-contact curves and corners test.
+`output/demo_v1_a4_pen/curve_test_paths.json` for the post-contact curves and corners test.
 Add an RViz `Marker` display on `robross_markers` to see the paper outline and
 completed strokes.
 
@@ -333,7 +333,7 @@ Other services: `~/record_axis_point`, `~/clear` (reset all touches).
 
 ## Teach A Real Canvas
 
-Complete the [hardware run guide](../../docs/hardware_run_guide.md) in order; this section only
+Complete the [hardware run guide](../../docs/guides/hardware-run.md) in order; this section only
 documents the teaching tool.
 
 1. Calibrate the robot model as described by the maintained Aubo driver.
@@ -465,7 +465,7 @@ behind the paper along the canvas normal), `canvas_quat_xyzw`, measured
 (so no single noisy corner tips the plane); the interior samples fit a smooth
 quadratic Z-correction surface that is **recorded as a flatness diagnostic
 only — the executor does NOT apply it during motion**
-([the current status](../../docs/aubo-painting-current-status-2026-07-31.md) retains the decision not to
+([the current status](../../docs/history/2026-07-31-hardware-status.md) retains the decision not to
 apply position-dependent Z compensation; the executor always uses the flat
 taught plane). The fit measures the reach-dependent, non-planar contact error a
 single plane cannot represent. `save` reports the out-of-plane error before
@@ -524,8 +524,8 @@ sheet must be repositioned; do not weaken a safety limit to make it pass.
 
 Dry-run success alone does not authorize contact. The July 31 stationary, repeated-hover, and
 supervised-contact evidence is recorded in
-[the current status](../../docs/aubo-painting-current-status-2026-07-31.md). Follow the
-[hardware run guide](../../docs/hardware_run_guide.md), Step 5.5, on a new setup and after relevant
+[the current status](../../docs/history/2026-07-31-hardware-status.md). Follow the
+[hardware run guide](../../docs/guides/hardware-run.md), Step 5.5, on a new setup and after relevant
 source, calibration, tool, or motion-profile changes. Only after that succeeds should a reviewed
 profile set `dry_run: false` and run `output/demo_v1_a4_pen/test_line_paths.json` at the preflight
 speeds with an operator on the e-stop. Unattended contact remains unapproved.
@@ -616,7 +616,7 @@ current acceptance decision: it pools travel, approach, painting, and retreat, a
 delay from the approximately 62.5 Hz controller-state stream. Current review separates command
 types, reports deliberate repetitions independently, and distinguishes simultaneous temporal
 offset from time-aligned geometric error. See the
-[current status](../../docs/aubo-painting-current-status-2026-07-31.md).
+[July 31 historical status](../../docs/history/2026-07-31-hardware-status.md).
 
 ### ServoJ timing
 
@@ -640,8 +640,8 @@ return-code *warnings* (including any in the trailing window after the last
 saturated the queue. Bags recorded before this instrumentation, or on fake hardware, carry
 no such lines and the section is simply omitted.
 
-Use [the current status](../../docs/aubo-painting-current-status-2026-07-31.md)
-for current analysis rules and the [hardware run guide](../../docs/hardware_run_guide.md),
+Use [the current status](../../docs/history/2026-07-31-hardware-status.md)
+for current analysis rules and the [hardware run guide](../../docs/guides/hardware-run.md),
 Step 5.5, for the recording and review procedure.
 
 ## Troubleshooting

@@ -1,3 +1,8 @@
+> Read [current status](../STATUS.md) first. July 31 success statements
+> are historical and predate the August failure investigation. All physical
+> stack commands require `start_hardware_stack.sh`; copyable command blocks
+> below do not waive its host gate or the current qualification requirements.
+
 # 标定完成后的画画流程 / Painting Workflow After Calibration
 
 **Status:** Workflow reference
