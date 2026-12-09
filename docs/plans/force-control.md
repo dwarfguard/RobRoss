@@ -1,3 +1,7 @@
+> Future design proposal. This cleanup found no implemented KWR75D execution
+> path in the current painter. It is outside the baseline A4 pen demo and has
+> not been qualified on hardware.
+
 # KWR75D Force-Controlled Teaching and Marker Painting
 
 ## Summary
@@ -180,6 +184,6 @@ termination/supervision support. See the
 - Existing MoveIt collision, joint-family, path-deviation, and endpoint checks
   remain unchanged.
 - Force-controlled contact remains prohibited until the applicable
-  [hardware-run qualification](hardware_run_guide.md) and the new force-control
+  [hardware-run qualification](../guides/hardware-run.md) and the new force-control
   commissioning gates pass.
 - Sensor selection or calibration is never silently overwritten at startup.

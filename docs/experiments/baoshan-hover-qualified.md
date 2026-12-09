@@ -1,6 +1,10 @@
+> Preserved experimental procedure. Build identities, clock policy, canvas
+> and machine-specific assumptions require review before use. See the
+> [experiment index](README.md) and [current status](../STATUS.md).
+
 # Baoshan Supervised Hover Run
 
-This procedure executes only `output/baoshan.json` against the hover-only canvas. It does not run
+This procedure executes only `output/experiments/baoshan.json` against the hover-only canvas. It does not run
 the direction, reversal, or curve test paths. The configured 20 mm canvas shift provides
 approximately 19 mm of physical paper clearance; this procedure does not authorize paper contact.
 
@@ -26,6 +30,12 @@ mkdir -p "$RUN_SESSION/cartesian_failures"
   printf 'export RUN_SESSION=%q\n' "$RUN_SESSION"
   printf 'export ROBROSS_SESSION_ID=%q\n' "$RUN_ID"
   printf 'export ROBROSS_REPO=%q\n' "$PWD/src/RobRoss"
+  printf 'export EXPECTED_DRIVER_COMMIT=%q\n' \
+    "71996f8aca5b3510f426423daa5e5c6bc4d7b827"
+  printf 'export EXPECTED_CONTROLLER_REPOSITORY=%q\n' \
+    "https://github.com/ros-controls/ros2_controllers.git"
+  printf 'export EXPECTED_CONTROLLER_COMMIT=%q\n' \
+    "81284e1a4e14ec5158d3963903e2cf060d951f20"
 } > /tmp/robross_baoshan_run.env
 
 printf 'Run directory: %s\n' "$RUN_SESSION"
@@ -125,10 +135,14 @@ test "$ready" = "yes" || exit 1
   --session-id "$ROBROSS_SESSION_ID" -- \
   ros2 launch robross_painter paint.launch.py \
     aubo_type:="$AUBO_TYPE" \
+    require_qualified_build:=true \
+    expected_driver_commit:="$EXPECTED_DRIVER_COMMIT" \
+    expected_controller_repository:="$EXPECTED_CONTROLLER_REPOSITORY" \
+    expected_controller_commit:="$EXPECTED_CONTROLLER_COMMIT" \
     calibration_file:="$HOME/hardware_hover_a4.yaml" \
     canvas_file:="$HOME/canvas_hover_20mm.yaml" \
     cartesian_failure_artifact_dir:="$RUN_SESSION/cartesian_failures" \
-    paths_file:="$ROBROSS_REPO/output/baoshan.json" 2>&1 | \
+    paths_file:="$ROBROSS_REPO/output/experiments/baoshan.json" 2>&1 | \
   tee "$RUN_SESSION/baoshan_executor.log"
 ```
 ./src/RobRoss/start_hardware_stack.sh \
@@ -139,7 +153,7 @@ test "$ready" = "yes" || exit 1
     calibration_file:="$HOME/hardware_4k_landscape.yaml" \
     canvas_file:="$HOME/canvas_4k_landscape_hover_20mm.yaml" \
     cartesian_failure_artifact_dir:="$RUN_SESSION/cartesian_failures" \
-    paths_file:="$ROBROSS_REPO/output/baoshan_4k.json"
+    paths_file:="$ROBROSS_REPO/output/experiments/baoshan_4k.json"
 
 Stop immediately for loss of hover clearance, unexpected geometry, visible wrist oscillation,
 queue-full warnings, nonzero ServoJ return codes, driver faults, or timing faults.

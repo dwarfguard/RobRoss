@@ -135,8 +135,8 @@ test card:
 python3 Image_Process/mondrian/generate_curve_test.py
 ```
 
-This writes `output/curve_test_paths.json` and
-`output/curve_test_preview.svg`. The card contains four independently lifted
+This writes `output/demo_v1_a4_pen/curve_test_paths.json` and
+`output/demo_v1_a4_pen/curve_test_preview.svg`. The card contains four independently lifted
 `paint_path` trajectories: a smooth S-curve, a closed circle, a sine squiggle,
 and a sparse polyline with right-angle and acute corners. The geometry is
 hardcoded so repeated hardware runs can be compared against the same reference.
@@ -164,7 +164,7 @@ written so failures can be inspected. The Python validator reports unknown
 commands as warnings for forward-compatible tooling, but the robot executor
 accepts only its explicitly supported command set and rejects unknown commands.
 
-See [painting_paths.json format](../../docs/painting-paths-format.md) for the
+See [painting_paths.json format](../../docs/reference/painting-paths-format.md) for the
 coordinate system, command fields, and validation rules.
 
 ## Robot Handoff
@@ -175,6 +175,6 @@ commands. Before execution:
 1. Confirm generation completed without validation errors.
 2. Inspect both path previews for unexpected travel or ordering.
 3. Follow the [robross_painter guide](../../ros2/robross_painter/README.md) for RViz.
-4. For a real arm, complete the [hardware run guide](../../docs/hardware_run_guide.md) in order.
+4. For a real arm, complete the [hardware run guide](../../docs/guides/hardware-run.md) in order.
 
 Do not place robot calibration data in an artwork profile.

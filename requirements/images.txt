@@ -1,0 +1,4 @@
+# Optional image-processing routes; the Mondrian route needs none of these.
+numpy>=1.24
+opencv-python>=4.7
+scikit-image>=0.20

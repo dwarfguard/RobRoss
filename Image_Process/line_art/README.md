@@ -8,7 +8,7 @@ other high-contrast bitmaps via Canny) because Canny is the wrong tool for
 input that is already a flat black-line-on-white drawing: see "Why not
 Canny?" below.
 
-**Only this route needs third-party dependencies** — `opencv-python`,
+**This optional route needs third-party dependencies** — `opencv-python`,
 `numpy`, and `scikit-image`, the same three as `sketch/`. `mondrian/` stays
 pure standard library; this is a deliberate, folder-scoped exception (see
 root `CLAUDE.md`). On this project's Ubuntu 22.04 / ROS 2 Humble setup, all
@@ -189,7 +189,7 @@ sequence — **one continuous `paint_path` per traced line**, not one
 `paint_stroke` per point pair like `sketch/`: a diagram's outline or a
 hatching mark is one continuous pen-down motion, matching how
 `Image_Process/mondrian/generate_painting_paths.py` treats curved/long
-lines (see `docs/painting-paths-format.md`). A single
+lines (see `docs/reference/painting-paths-format.md`). A single
 `select_tool`/`dip_paint` (black) is emitted once up front, since this
 route only ever produces one monochrome pen tool.
 

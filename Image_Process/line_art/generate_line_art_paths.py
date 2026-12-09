@@ -13,7 +13,7 @@ painting_plan.json, like the sketch route.
 Unlike the sketch route (which emits one paint_stroke per point pair),
 each traced line here becomes a single paint_path command - a continuous
 polyline, same as Image_Process/mondrian/generate_painting_paths.py uses
-for curved/long lines (see docs/painting-paths-format.md). This suits
+for curved/long lines (see docs/reference/painting-paths-format.md). This suits
 line_art's typical input better: a diagram's outline or a hatching mark is
 one continuous pen-down motion, not a series of independent short strokes.
 """

@@ -1,10 +1,15 @@
+> Read [July 31 historical status](../STATUS.md) first. July 31 success statements
+> are historical and predate the August failure investigation. All physical
+> stack commands require `start_hardware_stack.sh`; copyable command blocks
+> below do not waive its host gate or the current qualification requirements.
+
 # Hardware Run Guide: Aubo i5 over Ethernet
 
 Step-by-step commands for qualifying the driver on a real arm and progressing from stationary
 checks to hover motion, first contact, and the full A4 artwork. This is the exact-command
-walkthrough and the authoritative per-session hardware procedure. Use the
-[current status](aubo-painting-current-status-2026-07-31.md) for engineering decisions and
-evidence interpretation.
+walkthrough for the staged session procedure. Use [current status](../STATUS.md)
+for readiness decisions. The [July 31 report](../history/2026-07-31-hardware-status.md)
+is historical evidence and predates the later August failures.
 
 ## Readiness status (as of 2026-07-31)
 
@@ -19,7 +24,7 @@ evidence interpretation.
 - The taught A4 canvas, measured tool offset, claw collision geometry, and spring preload were
   exercised on hardware.
 - Full results and interpretation rules are in the
-  [current status](aubo-painting-current-status-2026-07-31.md).
+  [July 31 historical status](../history/2026-07-31-hardware-status.md).
 
 **Required before each new or changed setup:**
 
@@ -179,7 +184,7 @@ default: a bare `aubo_control.launch.py robot_ip:=<IP>` comes up on it, so the e
 just restate the defaults). Do not change only one value. The `200 Hz / 0.005 s` pair is
 disqualified — never a launch option — because valid stationary evidence showed approximately
 20.4 percent queue-full drops; `aubo_controllers.yaml` is retained on disk for historical
-diagnostics only. See the [current status](aubo-painting-current-status-2026-07-31.md).
+diagnostics only. See the [July 31 historical status](../history/2026-07-31-hardware-status.md).
 
 The driver launch argument `rtde_state_max_age` defaults to `0.05` seconds (allowed range
 `0.005`–`0.100`). If the source RTDE joint-state packet exceeds that age, the driver latches a
@@ -207,7 +212,8 @@ pointing up in reach, then:
 
 ```bash
 ros2 run robross_painter teach_tcp.py --ros-args -p output_file:=$HOME/tcp_calibration.yaml
-ros2 launch robross_painter teach_nudge.launch.py aubo_type:=$AUBO_TYPE   # second terminal
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch robross_painter teach_nudge.launch.py aubo_type:=$AUBO_TYPE   # second terminal
 ```
 
 Touch the pin tip from ≥4 **widely varied** wrist orientations (freedrive to hover, `~/nudge_in`
@@ -247,7 +253,8 @@ ros2 run robross_painter teach_canvas.py --ros-args \
   -p plane_bias_mm:=1.0 \
   -p output_file:=$HOME/canvas_calibration.yaml
 
-ros2 launch robross_painter teach_nudge.launch.py aubo_type:=$AUBO_TYPE \
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch robross_painter teach_nudge.launch.py aubo_type:=$AUBO_TYPE \
   tool_offset_rpy:="$TOOL_OFFSET_RPY"      # launch (not run): supplies the
                                            # robot model; needs Terminal 2's move_group
 ```
@@ -285,7 +292,7 @@ points the same way — spread across the paper (a rough 3×3: center, mid-edges
 points). These fit a Z-correction surface recorded in the saved YAML as a flatness
 diagnostic only — the executor does **not** apply it during motion. The current engineering
 decision remains to diagnose tracking and mechanics rather than apply position-dependent Z
-compensation; see the [current status](aubo-painting-current-status-2026-07-31.md). The fit measures the
+compensation; see the [July 31 historical status](../history/2026-07-31-hardware-status.md). The fit measures the
 reach-dependent, non-planar contact error that a flat
 plane cannot represent, so a badly warped setup is caught at teach time:
 
@@ -318,11 +325,12 @@ for path_file in \
   painting_paths.json \
   test_line_paths.json \
   curve_test_paths.json; do
-  ros2 launch robross_painter paint.launch.py \
+  "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+    ros2 launch robross_painter paint.launch.py \
     aubo_type:=$AUBO_TYPE \
     calibration_file:=$HOME/hardware_a4.yaml \
     canvas_file:=$HOME/canvas_calibration.yaml \
-    paths_file:=$ROBROSS_REPO/output/$path_file
+    paths_file:=$ROBROSS_REPO/output/demo_v1_a4_pen/$path_file
 done
 ```
 
@@ -342,7 +350,7 @@ Reposition the sheet if any region is unreachable; do not relax the guards.
 
 Complete this section before the first paper-contact run on a new setup and repeat it after a
 driver, controller, calibration, tool, or relevant motion-profile change. The July 31 baseline is
-recorded in the [current status](aubo-painting-current-status-2026-07-31.md).
+recorded in the [July 31 historical status](../history/2026-07-31-hardware-status.md).
 
 ### 5.5.0 Mandatory stationary lifecycle and telemetry qualification
 
@@ -520,19 +528,22 @@ stream can begin. It also exercises fail-fast telemetry initialization with a pa
 be opened:
 
 ```bash
-timeout 15s ros2 launch aubo_ros2_driver aubo_control.launch.py \
+timeout 15s "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch aubo_ros2_driver aubo_control.launch.py \
   aubo_type:=aubo_i5 robot_ip:=127.0.0.1 use_fake_hardware:=false \
   servoj_time:=nan 2>&1 | tee $PHASE2_SESSION/servoj_time_nan.log || true
 grep -F "is not a finite number" $PHASE2_SESSION/servoj_time_nan.log
 
-timeout 15s ros2 launch aubo_ros2_driver aubo_control.launch.py \
+timeout 15s "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch aubo_ros2_driver aubo_control.launch.py \
   aubo_type:=aubo_i5 robot_ip:=127.0.0.1 use_fake_hardware:=false \
   servoj_time:=0.005junk 2>&1 | tee $PHASE2_SESSION/servoj_time_trailing.log || true
 grep -F "has trailing characters after the number" \
   $PHASE2_SESSION/servoj_time_trailing.log
 
 export AUBO_SERVOJ_TELEMETRY_CSV=/proc/aubo_servoj_forbidden.csv
-timeout 15s ros2 launch aubo_ros2_driver aubo_control.launch.py \
+timeout 15s "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch aubo_ros2_driver aubo_control.launch.py \
   aubo_type:=aubo_i5 robot_ip:=127.0.0.1 use_fake_hardware:=false \
   servoj_time:=0.005 2>&1 | tee $PHASE2_SESSION/telemetry_open_failure.log || true
 grep -F "could not open" $PHASE2_SESSION/telemetry_open_failure.log
@@ -593,7 +604,7 @@ sha256sum \
 ```
 
 **Gate:** all three files exist, pass validation, and retain the recorded hashes. If any is
-missing, stop the hover run. `output/curve_test_paths.json` remains a separate contact test card;
+missing, stop the hover run. `output/demo_v1_a4_pen/curve_test_paths.json` remains a separate contact test card;
 it does not replace the current tracking fixtures.
 
 ### 5.5.4 Create dedicated hover-only canvas and executor files
@@ -688,7 +699,8 @@ Terminal 1:
 
 ```bash
 export ROS_DOMAIN_ID=48
-ros2 launch aubo_ros2_driver aubo_control.launch.py \
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch aubo_ros2_driver aubo_control.launch.py \
   aubo_type:=$AUBO_TYPE use_fake_hardware:=true \
   controllers_file:=aubo_controllers_125hz.yaml servoj_time:=0.008
 ```
@@ -706,7 +718,8 @@ Never run this helper on the real hardware ROS domain. Terminal 3:
 
 ```bash
 export ROS_DOMAIN_ID=48
-ros2 launch aubo_moveit_config aubo_moveit.launch.py aubo_type:=$AUBO_TYPE
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch aubo_moveit_config aubo_moveit.launch.py aubo_type:=$AUBO_TYPE
 ```
 
 Terminal 4: seed mock hardware with the last passing collision-free start for this calibration.
@@ -723,7 +736,8 @@ ros2 action send_goal \
 In the same terminal, repeat the launch below for all three fixtures in the order above:
 
 ```bash
-ros2 launch robross_painter paint.launch.py \
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_hover_a4.yaml \
   canvas_file:=$HOME/canvas_hover_20mm.yaml \
@@ -1014,7 +1028,7 @@ CSV and the driver's separate full-rate call trail.
 The analyzer's `Historical global tracking screen` pools
 travel, approach, painting, and retreat and therefore does not by itself approve or reject the
 run. Do not increase plane bias or add position/direction-dependent Z compensation to hide a
-tracking result. Use the [current status](aubo-painting-current-status-2026-07-31.md) for the current evidence
+tracking result. Use the [July 31 historical status](../history/2026-07-31-hardware-status.md) for the current evidence
 interpretation and the separate supervised/unattended operating decisions.
 
 ## Step 6 — First contact: the 50 mm line
@@ -1027,7 +1041,8 @@ sphere, and keep one hand on the e-stop. This procedure is supervised; unattende
 unapproved.
 
 ```bash
-ros2 launch robross_painter paint.launch.py \
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_a4.yaml \
   canvas_file:=$HOME/canvas_calibration.yaml \
@@ -1044,16 +1059,17 @@ Keep `dry_run: false` and the reviewed scaling unchanged. Run this only after th
 passes:
 
 ```bash
-ros2 launch robross_painter paint.launch.py \
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_a4.yaml \
   canvas_file:=$HOME/canvas_calibration.yaml \
-  paths_file:=$ROBROSS_REPO/output/curve_test_paths.json
+  paths_file:=$ROBROSS_REPO/output/demo_v1_a4_pen/curve_test_paths.json
 ```
 
 **Gate:** four separate shapes are drawn with a lift between them; the circle closes, the S-curve
 and squiggle are smooth, and the right-angle and acute corners remain distinct. Compare against
-`output/curve_test_preview.svg`. Stop if the pen leaves the paper bounds, chatters, digs in, or
+`output/demo_v1_a4_pen/curve_test_preview.svg`. Stop if the pen leaves the paper bounds, chatters, digs in, or
 takes an unexpected shortcut between shapes.
 
 ## Step 8 — Full artwork
@@ -1061,7 +1077,8 @@ takes an unexpected shortcut between shapes.
 Run the full artwork only after the line and curve gates pass:
 
 ```bash
-ros2 launch robross_painter paint.launch.py \
+"$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
+  ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_a4.yaml \
   canvas_file:=$HOME/canvas_calibration.yaml \

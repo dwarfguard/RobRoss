@@ -1,201 +1,75 @@
 # RobRoss / R.O.B Ross
 
-**Status:** Active prototype development  
-**Current target:** Aubo i5 drawing a monochrome Mondrian-style image on A4 paper
+RobRoss converts prepared artwork into millimeter drawing paths and executes
+them with an Aubo i5 through ROS 2 Humble and MoveIt. The documented Demo v1
+baseline is monochrome pen drawing on A4 paper. Other image routes, larger
+canvases, color profiles, and camera-assisted teaching are optional extensions.
 
-RobRoss is a robot-arm art project. Demo v1 focuses on one practical goal:
-reliably executing a pre-generated pen path on a calibrated physical surface.
-Paint, color changes, audience interaction, and real-time image generation are
-outside the current milestone.
+**Start with [project status](docs/STATUS.md).** `sai` is the base for this
+organization work, not a verified release: it contains newer hardware controls
+than `main`, but other branches contain unmerged work. The last dated hardware
+investigation records failures on August 11-12, 2026; this cleanup does not
+establish that the subsequent source has passed physical qualification.
 
-RobRoss 是一个机器人绘画项目。当前 Demo v1 的目标是让 Aubo i5 在经过标定的
-A4 纸面上稳定执行预生成的黑色线条路径。颜料、换色、观众交互和实时图像生成
-不属于当前阶段。
+## Software quick start
 
-## System Overview
+Run commands from the repository root. The procedural Mondrian route needs
+only Python's standard library:
 
-```text
-configs/*.json
-    |
-    v
-Mondrian artwork generator
-    |
-    +-- output/<config-name>/painting_plan.json
-    +-- output/<config-name>/mondrian_preview.svg
-    |
-    v
-Path generator and validator
-    |
-    +-- output/<config-name>/painting_paths.json
-    +-- output/<config-name>/path_preview.svg
-    +-- output/<config-name>/path_animation.svg
-    |
-    v
-robross_painter -> MoveIt -> Aubo i5
+```bash
+python tools/robross.py profiles
+python tools/robross.py generate --profile demo_v1_a4_pen --seed 123
+python tools/robross.py check
+python tools/robross.py test --suite mondrian
 ```
 
-Generated coordinates use millimeters with the origin at the paper's top-left,
-`x` pointing right, and `y` pointing down. `painting_paths.json` is an
-intermediate command format, not motor-control output. See the
-[path format reference](docs/painting-paths-format.md).
+The generation command writes a local run to `output/local_demo_v1_a4_pen/`,
+including the exact `_config.json` used. It does not overwrite the committed
+reference samples. Open `path_preview.svg` there, or run
+`python generate_output_gallery.py` and open `output/index.html`.
+Direct route CLIs remain supported; pass the same config to both Mondrian steps.
 
-Each config profile writes into its own `output/<config-name>/` subfolder (the
-name matches the config's filename, minus `.json`) so different profiles never
-clobber each other's output. After generating one or more configs, run
-`python3 generate_output_gallery.py` and open the resulting `output/index.html`
-in a browser for a quick side-by-side preview of every generated run (previews,
-validation status, path/stroke counts) instead of opening files one by one.
+For image routes and the optional local web panel:
 
-## Start Here
+```bash
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements/dev.txt
+python tools/robross.py test
+python webapp/app.py
+```
 
-| Goal | Guide |
+Open [the local panel](http://127.0.0.1:5050). Gemini API access and optional
+face protection require separate dependencies; see [requirements](requirements/README.md).
+Software tests and previews do not move the arm.
+
+## Find the right entry point
+
+| Goal | Entry point |
 | --- | --- |
-| Generate artwork and paths | [Mondrian pipeline](Image_Process/mondrian/README.md) |
-| Trace edges of a source image | [Sketch route](Image_Process/sketch/README.md) |
-| Turn a photo into Mondrian-style fill art | [Image-to-Mondrian route](Image_Process/image_to_mondrian/README.md) |
-| Turn a photo into Mondrian-style art (AI restyle) | [Gemini Mondrian route](Image_Process/gemini_mondrian/README.md) |
-| Trace a clean line-art/technical illustration | [line_art route](Image_Process/line_art/README.md) |
-| Browse all generated runs | Run `python3 generate_output_gallery.py` → `output/index.html` |
-| Understand the path schema | [Path format](docs/painting-paths-format.md) |
-| Build and run in RViz | [ROS 2 painter](ros2/robross_painter/README.md) |
-| Prepare and run a real-arm session | [Hardware run guide](docs/hardware_run_guide.md) |
-| Review current Aubo hardware status | [July 31 current status](docs/aubo-painting-current-status-2026-07-31.md) |
-| Review prototype requirements | [Prototype v1](docs/Rob_Ross_Prototype_v1.md) |
-| Work with CAD assemblies | [CAD assets](CAD/README.md) |
-| Control the pen gripper servo (ESP32, USB/RS485) | [Gripper firmware](firmware/gripper_esp32/README.md) |
-| Detect the canvas with an arm-mounted camera (optional) | [Eye-in-hand](eye_in_hand/README.md) |
+| Understand the layout and component maturity | [Project map](docs/PROJECT_MAP.md) |
+| Read documentation by purpose | [Documentation index](docs/README.md) |
+| Review decisions requiring the owner | [Owner review](docs/OWNER_REVIEW.md) |
+| Review this cleanup and validation | [Organization review](docs/ORGANIZATION_REVIEW.md) |
+| Generate artwork using any of five routes | [Artwork routes](Image_Process/README.md) |
+| Choose an artwork or robot profile | [Artwork configs](configs/README.md) / [robot configs](ros2/robross_painter/config/README.md) |
+| Build the ROS workspace and use fake hardware | [Workspace setup](docs/guides/setup-ros2.md) / [painter guide](ros2/robross_painter/README.md) |
+| Prepare a supervised hardware session | [Current qualification status](docs/STATUS.md) then [hardware procedure](docs/guides/hardware-run.md) |
+| Use the arm-mounted camera | [Eye-in-hand](eye_in_hand/README_EN.md) and [calibration provenance](eye_in_hand/CALIBRATION_RECORDS.md) |
+| Find CAD, firmware, or deployment files | [CAD](CAD/README.md) / [firmware](firmware/README.md) / [deployment](deployment/README.md) |
+| Find generated reference or experimental paths | [Output index](output/README.md) |
+| Review unmerged work on other branches | [Branch inventory](docs/BRANCHES.md) |
 
-The active artwork profile is `configs/demo_v1_a4_pen.json`. The
-`mondrian_12x12_paint.json` profile preserves the older color-canvas behavior
-for development and is not the Demo v1 hardware target.
+## Working conventions
 
-## Reproduce The ROS 2 Workspace
+Artwork configs describe paper-space geometry: millimeters, top-left origin,
+x right, y down. Robot calibration and motion limits belong in the ROS package.
+The [path format](docs/reference/painting-paths-format.md) separates generation
+from execution. Route folders remain independent; their similarly named modules
+must run in separate processes. See [contributor guidance](CONTRIBUTING.md)
+and [agent guidance](AGENTS.md).
 
-The supported baseline is Ubuntu 22.04 with ROS 2 Humble. Install ROS 2 first,
-then install the workspace tools and MoveIt packages:
-
-```bash
-sudo apt update
-sudo apt install \
-  python3-colcon-common-extensions \
-  python3-rosdep \
-  python3-vcstool \
-  ros-humble-moveit \
-  ros-humble-ros2-control \
-  ros-humble-ros2-controllers
-sudo rosdep init 2>/dev/null || true
-rosdep update
-```
-
-Create the workspace from the `sai` branch. The repository manifest imports the
-RobRoss Aubo branch, and that repository pins the description submodule:
-
-```bash
-mkdir -p ~/robross_aubo_ws/src
-git clone --branch sai https://github.com/dwarfguard/RobRoss.git \
-  ~/robross_aubo_ws/src/RobRoss
-vcs import ~/robross_aubo_ws/src < ~/robross_aubo_ws/src/RobRoss/ros2/robross_aubo.repos
-git -C ~/robross_aubo_ws/src/aubo_ros2_driver submodule update --init --recursive
-source /opt/ros/humble/setup.bash
-cd ~/robross_aubo_ws
-rosdep install --from-paths src --ignore-src --rosdistro humble -r -y
-colcon build \
-  --packages-select \
-    aubo_dashboard_msgs aubo_description aubo_msgs \
-    joint_trajectory_controller ros2_controllers_test_nodes \
-    aubo_ros2_driver aubo_moveit_config robross_painter \
-  --allow-overriding joint_trajectory_controller \
-  --event-handlers console_direct+
-source install/setup.bash
-```
-
-Do not use a bare `colcon build` with the qualification checkout. It would also
-build every unrelated package in the upstream `ros2_controllers` monorepo,
-including controllers with additional dependencies that RobRoss does not use.
-
-Before approving a hardware build, record all three source revisions. Use the
-same revisions on every computer; do not assume a moving branch still contains
-the approved build:
-
-```bash
-git -C src/RobRoss rev-parse HEAD
-git -C src/aubo_ros2_driver rev-parse HEAD
-git -C src/aubo_ros2_driver/aubo_description rev-parse HEAD
-```
-
-On a reproduction computer, check out the recorded RobRoss and driver SHAs,
-then run `git submodule update --init --recursive` again so the recorded driver
-selects its matching description SHA. Network access is required during the
-first driver build to download Aubo SDK `0.24.1-rc.3+318754d`. Do not copy an
-existing `build/` or `install/` directory to another computer.
-
-```bash
-git -C src/RobRoss checkout <recorded-robross-sha>
-git -C src/aubo_ros2_driver checkout <recorded-driver-sha>
-git -C src/aubo_ros2_driver submodule update --init --recursive
-test "$(git -C src/aubo_ros2_driver/aubo_description rev-parse HEAD)" = \
-  "<recorded-description-sha>"
-```
-
-Run the tests before using the workspace:
-
-```bash
-colcon test --packages-select \
-  aubo_description aubo_moveit_config aubo_msgs aubo_ros2_driver \
-  robross_painter ros_joints_plan
-colcon test-result --verbose
-```
-
-Continue with the [painter guide](ros2/robross_painter/README.md) for the
-fake-hardware and RViz launch sequence.
-
-> **Real hardware:** Never rely on the painter's default calibration; it is an
-> RViz-only virtual wall. A real-arm launch must explicitly provide a reviewed
-> hardware profile and a freshly taught canvas pose. Complete the
-> [hardware run guide](docs/hardware_run_guide.md) before enabling motion.
-
-Physical stack commands must run through `start_hardware_stack.sh`, which
-requires slew-only Chrony synchronization, starts the realtime/monotonic clock
-monitor, and exports one session identity and evidence paths to child launches.
-`start_painting.sh` delegates to the maintained eye-in-hand flow and enables the
-strict `paint.launch.py` qualification/provenance gate. Fake hardware and direct
-simulation launches remain available without this host gate. Deployment policy:
-[`deployment/chrony/README.md`](deployment/chrony/README.md).
-
-## Repository Layout
-
-```text
-configs/                         Artwork and path-generation profiles
-Image_Process/                   One subfolder per artwork-generation route - see "Start Here" above
-ros2/robross_painter/            MoveIt path executor and canvas teaching tool
-docs/                            Requirements and path-format references
-CAD/                             Tool, canvas, and paint-holder models
-output/                          Generated plans, paths, and previews (one subfolder per config)
-generate_output_gallery.py       Builds output/index.html, a static preview of every generated run
-webapp/                          Optional local control panel: upload a photo, run a route, browse the result
-firmware/                        ESP32 gripper firmware (USB + RS485 control) - see "Start Here" above
-eye_in_hand/                     Optional arm-mounted D405 canvas detection (ArUco) - see eye_in_hand/README.md
-```
-
-`webapp/` is an optional add-on (needs `pip install flask`) — see
-[webapp/README.md](webapp/README.md). It's a thin wrapper around the same
-CLI scripts described above, not a separate implementation.
-
-## Current Scope
-
-| Area | Demo v1 decision |
-| --- | --- |
-| Surface | A4 portrait paper, 210 mm x 297 mm |
-| Tool | Spring-loaded pen |
-| Artwork | Preset monochrome Mondrian-style lines |
-| Planning | Pre-generated paths executed through MoveIt |
-| Robot | Aubo i5 |
-
-Robot calibration, tool geometry, canvas pose, collision geometry, and motion
-limits belong in `ros2/robross_painter`, not in artwork profiles.
-
-## Contributing
-
-Keep artwork generation, path generation, validation, and robot execution
-separate. Update the relevant guide when behavior changes. Coding agents should
-also read [AGENTS.md](AGENTS.md).
+Real hardware requires a reviewed local profile, freshly taught canvas, the
+`start_hardware_stack.sh` clock gate, qualification evidence, and a supervising
+operator. Checked-in hardware profiles now default to `dry_run: true`.

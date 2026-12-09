@@ -1,9 +1,13 @@
+> Implementation/qualification plan, not a completion certificate. Later
+> `sai` commits implement several controls, but post-remediation hardware
+> evidence and controller-fork identity remain unresolved. See [STATUS](../STATUS.md).
+
 # August 11-12 Hardware Remediation Plan
 
 ## Strategy
 
 This plan closes the failure paths established in the
-[August 11-12 root-cause findings](8-11-bag-root-cause-findings.md). Use defense
+[August 11-12 root-cause findings](../history/2026-08-11-12-root-cause-findings.md). Use defense
 in depth: prevent wall-clock steps, make source-feedback health mandatory,
 separate pre-execution failures from uncertain post-execution state, and require
 the trajectory controller to reject invalid or materially divergent measured
@@ -149,7 +153,7 @@ models, parameters, calibration, host policy, and inputs produced it.
 
 Run each gate with all checks enabled, a fresh evidence directory, immediate
 e-stop access, and the exact capture requirements in the
-[hardware run guide](hardware_run_guide.md). Failure blocks later gates and
+[hardware run guide](../guides/hardware-run.md). Failure blocks later gates and
 requires diagnosis plus repetition from the earliest affected gate.
 
 1. **Static/fault gate:** build and test all affected packages; verify lifecycle

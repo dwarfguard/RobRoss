@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "source_commit": "dcfe1e93a7962aa47826d6ae50072e164ff495fe",
+  "artifacts": [
+    {
+      "path": "output/experiments/baoshan.json",
+      "previous_path": "output/baoshan.json",
+      "sha256": "84320541f79e121e804b03d67ab14b0e78744accda203dcc815d3c25dc15b50e",
+      "style": "line_art",
+      "canvas": {
+        "width_mm": 210.0,
+        "height_mm": 297.0,
+        "width_in": 8.267716535433072,
+        "height_in": 11.692913385826772,
+        "origin": "top-left"
+      },
+      "commands": 5054,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/baoshan_4k.json",
+      "previous_path": "output/baoshan_4k.json",
+      "sha256": "0716fb0fbf8eb2c4c995bde37c3209312ff7bca201b4c93ead8c4a20eb60bc24",
+      "style": "line_art",
+      "canvas": {
+        "width_mm": 525.0,
+        "height_mm": 375.0,
+        "width_in": 20.669291338582678,
+        "height_in": 14.763779527559056,
+        "origin": "top-left"
+      },
+      "commands": 2750,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/baoshan_4k_border.json",
+      "previous_path": "output/baoshan_4k_border.json",
+      "sha256": "680c1acc50f5c322509a39c8282c3fe7a5354c689943409153c99835a44ce876",
+      "style": "line_art",
+      "canvas": {
+        "width_mm": 525.0,
+        "height_mm": 375.0,
+        "width_in": 20.669291338582678,
+        "height_in": 14.763779527559056,
+        "origin": "top-left"
+      },
+      "commands": 8350,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/baoshan_4k_cont.json",
+      "previous_path": "output/baoshan_4k_cont.json",
+      "sha256": "5fc977ffed20561239eb97eb065f23935cdba7a61ecc70e1cc1a6b23632b0e55",
+      "style": "line_art_continuation",
+      "canvas": {
+        "width_mm": 525.0,
+        "height_mm": 375.0,
+        "width_in": 20.669291338582678,
+        "height_in": 14.763779527559056,
+        "origin": "top-left"
+      },
+      "commands": 386,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/baoshan_4k_full.json",
+      "previous_path": "output/baoshan_4k_full.json",
+      "sha256": "4fc92ad4f87e1f5aa93142452f7afbc720993a78184bbba8390fd32f307f27ce",
+      "style": "line_art",
+      "canvas": {
+        "width_mm": 525.0,
+        "height_mm": 375.0,
+        "width_in": 20.669291338582678,
+        "height_in": 14.763779527559056,
+        "origin": "top-left"
+      },
+      "commands": 8358,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/canvas_4k_landscape_border_paths.json",
+      "previous_path": "output/canvas_4k_landscape_border_paths.json",
+      "sha256": "b26124d0178291f670f588379d1665b9ac6285a8236f9c438299e7e30976f3be",
+      "style": "canvas_4k_landscape_border",
+      "canvas": {
+        "width_mm": 522.3,
+        "height_mm": 370.1,
+        "origin": "top-left"
+      },
+      "commands": 6,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/haaland_4k.json",
+      "previous_path": "output/haaland_4k.json",
+      "sha256": "92000da428c5b66c4b302c7ef79ea0caa77fd5ca0e862dab2134481779afe44b",
+      "style": "sketch",
+      "canvas": {
+        "width_mm": 525.0,
+        "height_mm": 375.0,
+        "width_in": 20.669291338582678,
+        "height_in": 14.763779527559056,
+        "origin": "top-left"
+      },
+      "commands": 3122,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/qwen_haaland.json",
+      "previous_path": "output/qwen_haaland.json",
+      "sha256": "886f2e19ac89259a816860ead6232ed9f2a353a0985c748165703a90a0f0a954",
+      "style": "sketch",
+      "canvas": {
+        "width_mm": 210.0,
+        "height_mm": 297.0,
+        "width_in": 8.267716535433072,
+        "height_in": 11.692913385826772,
+        "origin": "top-left"
+      },
+      "commands": 4047,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/robot_detail.json",
+      "previous_path": "output/robot_detail.json",
+      "sha256": "8e7bc7b98e6e0a73e65269f2c81f6c5707093a6d12fa22c345ee0363deb40dfc",
+      "style": "sketch",
+      "canvas": {
+        "width_mm": 210.0,
+        "height_mm": 297.0,
+        "width_in": 8.267716535433072,
+        "height_in": 11.692913385826772,
+        "origin": "top-left"
+      },
+      "commands": 3504,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/sketch_painting_paths.json",
+      "previous_path": "output/sketch_painting_paths.json",
+      "sha256": "1a061d8c2eb66dc318151d62229958d8bdc8e1440bc8ff04356296b1133fb4b7",
+      "style": "sketch",
+      "canvas": {
+        "width_mm": 210.0,
+        "height_mm": 297.0,
+        "width_in": 8.267716535433072,
+        "height_in": 11.692913385826772,
+        "origin": "top-left"
+      },
+      "commands": 3249,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/trace_borders.json",
+      "previous_path": "output/trace_borders.json",
+      "sha256": "835144d81c5d5648e5300a9fccfb55c96aa13e6262c796044b165a862e7acf7d",
+      "style": "mondrian",
+      "canvas": {
+        "width_mm": 210.0,
+        "height_mm": 297.0,
+        "width_in": 8.2677,
+        "height_in": 11.6929,
+        "margin_mm": 10.0,
+        "origin": "top-left"
+      },
+      "commands": 22,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    },
+    {
+      "path": "output/experiments/logo_path.json",
+      "previous_path": "output/logo_path.json",
+      "sha256": "856a72eeb8c85ba63219c57dae42bd8284d2057107a31a41540da2dee12fbdf1",
+      "style": "line_art",
+      "canvas": {
+        "width_mm": 210.0,
+        "height_mm": 297.0,
+        "width_in": 8.267716535433072,
+        "height_in": 11.692913385826772,
+        "margin_mm": 10.0,
+        "origin": "top-left"
+      },
+      "commands": 50,
+      "provenance": "Preserved from sai dcfe1e9; generating config and hardware approval unconfirmed."
+    }
+  ]
+}
