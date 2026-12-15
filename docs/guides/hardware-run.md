@@ -1,4 +1,4 @@
-> Read [July 31 historical status](../STATUS.md) first. July 31 success statements
+> Read [current qualification status](../STATUS.md) first. July 31 success statements
 > are historical and predate the August failure investigation. All physical
 > stack commands require `start_hardware_stack.sh`; copyable command blocks
 > below do not waive its host gate or the current qualification requirements.
@@ -10,6 +10,10 @@ checks to hover motion, first contact, and the full A4 artwork. This is the exac
 walkthrough for the staged session procedure. Use [current status](../STATUS.md)
 for readiness decisions. The [July 31 report](../history/2026-07-31-hardware-status.md)
 is historical evidence and predates the later August failures.
+
+**Build prerequisite** — The [simulation workspace](setup-ros2.md) lacks the
+reviewed source controller overlay required below. Stop here until its source
+and revision are resolved and recorded. An installed binary alone is insufficient.
 
 ## Readiness status (as of 2026-07-31)
 
@@ -228,7 +232,7 @@ ros2 service call /teach_tcp/save                 std_srvs/srv/Trigger
 
 **Gate:** `solve`/`save` report a tip scatter under ~0.7 mm and no near-degenerate warning (if it
 fires, reorient the wrist far more between touches). Then copy `tool_offset_xyz`/`tool_offset_rpy`
-into **all four** config profiles (keep them identical), re-pick `tool_spin_deg` by eye for
+into the session profiles for this same tool and mount, re-pick `tool_spin_deg` by eye for
 clearance, and proceed to teach the canvas. Full procedure: `ros2/robross_painter/README.md`
 ("Teach The Pen-Tip TCP"). See details of the tool-offset flow in `hardware_a4.yaml` (Step 3
 above). Skip this step only to reuse a previously pin-calibrated offset with the same pen and claw.
@@ -317,20 +321,37 @@ any such warning is still an operational re-teach gate.
 
 ## Step 5 — Dry-run everything (`dry_run: true` in `~/hardware_a4.yaml`)
 
-Run the full artwork, test line, and curve card with this complete loop:
+For the A4 example, generate once and keep the exact reviewed files in the
+session. If the quick start already ran, skip the first generation command.
+Use a fresh directory for a different seed. The historical root curve fixture
+is separate. Review the drawing, test line and curve SVGs against the JSON
+before accepting their hashes. These checks detect changed files only.
 
 ```bash
-set -euo pipefail
-for path_file in \
-  painting_paths.json \
-  test_line_paths.json \
-  curve_test_paths.json; do
+set -eo pipefail
+cd "$ROBROSS_REPO"
+python3 tools/robross.py generate --profile demo_v1_a4_pen --seed 123
+run="$ROBROSS_REPO/output/local_demo_v1_a4_pen"
+python3 Image_Process/mondrian/generate_curve_test.py --config "$run/_config.json"
+mkdir "$HARDWARE_SESSION/artwork"
+cp "$run"/{_config.json,painting_plan.json,painting_paths.json,path_preview.svg,curve_test_paths.json,curve_test_preview.svg} "$HARDWARE_SESSION/artwork/"
+cp output/demo_v1_a4_pen/{test_line_paths.json,test_line_preview.svg} "$HARDWARE_SESSION/artwork/"
+```
+
+After visual review, record the hashes once. Stop on a mismatch and repeat
+review and qualification in a fresh session. Never refresh hashes to clear a failure.
+
+```bash
+set -eo pipefail
+( cd "$HARDWARE_SESSION/artwork" && sha256sum *.json *.svg > SHA256SUMS )
+for path_file in painting_paths.json test_line_paths.json curve_test_paths.json; do
+  ( cd "$HARDWARE_SESSION/artwork" && sha256sum -c SHA256SUMS ) || exit 1
   "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
     ros2 launch robross_painter paint.launch.py \
     aubo_type:=$AUBO_TYPE \
     calibration_file:=$HOME/hardware_a4.yaml \
     canvas_file:=$HOME/canvas_calibration.yaml \
-    paths_file:=$ROBROSS_REPO/output/demo_v1_a4_pen/$path_file
+    "paths_file:=$HARDWARE_SESSION/artwork/$path_file"
 done
 ```
 
@@ -604,7 +625,7 @@ sha256sum \
 ```
 
 **Gate:** all three files exist, pass validation, and retain the recorded hashes. If any is
-missing, stop the hover run. `output/demo_v1_a4_pen/curve_test_paths.json` remains a separate contact test card;
+missing, stop the hover run. `$HARDWARE_SESSION/artwork/curve_test_paths.json` remains a separate contact test card;
 it does not replace the current tracking fixtures.
 
 ### 5.5.4 Create dedicated hover-only canvas and executor files
@@ -1041,17 +1062,18 @@ sphere, and keep one hand on the e-stop. This procedure is supervised; unattende
 unapproved.
 
 ```bash
+( cd "$HARDWARE_SESSION/artwork" && sha256sum -c SHA256SUMS ) || exit 1
 "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
   ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_a4.yaml \
   canvas_file:=$HOME/canvas_calibration.yaml \
-  paths_file:=$ROBROSS_REPO/output/demo_v1_a4_pen/test_line_paths.json
+  "paths_file:=$HARDWARE_SESSION/artwork/test_line_paths.json"
 ```
 
 **Gate:** ~50 mm horizontal line at (80,140)→(130,140), uniform darkness (fading toward one side
 means the taught plane is tilted → re-teach), pen never bottoms out audibly, paper undamaged.
-Compare against `output/demo_v1_a4_pen/test_line_preview.svg`.
+Compare against `$HARDWARE_SESSION/artwork/test_line_preview.svg`.
 
 ## Step 7 — Curves and corners
 
@@ -1059,17 +1081,18 @@ Keep `dry_run: false` and the reviewed scaling unchanged. Run this only after th
 passes:
 
 ```bash
+( cd "$HARDWARE_SESSION/artwork" && sha256sum -c SHA256SUMS ) || exit 1
 "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
   ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_a4.yaml \
   canvas_file:=$HOME/canvas_calibration.yaml \
-  paths_file:=$ROBROSS_REPO/output/demo_v1_a4_pen/curve_test_paths.json
+  "paths_file:=$HARDWARE_SESSION/artwork/curve_test_paths.json"
 ```
 
 **Gate:** four separate shapes are drawn with a lift between them; the circle closes, the S-curve
 and squiggle are smooth, and the right-angle and acute corners remain distinct. Compare against
-`output/demo_v1_a4_pen/curve_test_preview.svg`. Stop if the pen leaves the paper bounds, chatters, digs in, or
+`$HARDWARE_SESSION/artwork/curve_test_preview.svg`. Stop if the pen leaves the paper bounds, chatters, digs in, or
 takes an unexpected shortcut between shapes.
 
 ## Step 8 — Full artwork
@@ -1077,15 +1100,16 @@ takes an unexpected shortcut between shapes.
 Run the full artwork only after the line and curve gates pass:
 
 ```bash
+( cd "$HARDWARE_SESSION/artwork" && sha256sum -c SHA256SUMS ) || exit 1
 "$ROBROSS_REPO/start_hardware_stack.sh" --session-dir "$HARDWARE_SESSION" -- \
   ros2 launch robross_painter paint.launch.py \
   aubo_type:=$AUBO_TYPE \
   calibration_file:=$HOME/hardware_a4.yaml \
   canvas_file:=$HOME/canvas_calibration.yaml \
-  paths_file:=$ROBROSS_REPO/output/demo_v1_a4_pen/painting_paths.json
+  "paths_file:=$HARDWARE_SESSION/artwork/painting_paths.json"
 ```
 
-Compare the result against `output/demo_v1_a4_pen/path_preview.svg`. Raise `velocity_scaling` only after motion
+Compare the result against `$HARDWARE_SESSION/artwork/path_preview.svg`. Raise `velocity_scaling` only after motion
 is trusted.
 
 ## Session rules

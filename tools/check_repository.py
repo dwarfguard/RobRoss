@@ -33,7 +33,16 @@ def implementation(path):
 
 def check(validate_paths=False):
     errors = []
-    files = [ROOT / name for name in repository_files() if (ROOT / name).is_file()]
+    files = []
+    for name in repository_files():
+        path = ROOT / name
+        if not path.is_file():
+            print(f"FAIL: Missing working tree file: {name}", file=sys.stderr)
+            errors.append(name)
+        else:
+            files.append(path)
+    if errors:
+        return 1
     for path in files:
         relative = path.relative_to(ROOT).as_posix()
         for part in path.relative_to(ROOT).parts:

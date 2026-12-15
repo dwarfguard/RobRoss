@@ -4,6 +4,17 @@
 This change organizes the project for review and continuation. It does not
 certify a robot build or integrate every feature branch.
 
+## Follow-up review · December 15
+
+The [offline demo](../README.md) now includes a [100-layout benchmark](../Image_Process/mondrian/README.md#travel-benchmark)
+and the approximation it uncovered. Planner geometry is unchanged. The CLI
+prints a command digest and isolates failed runs. The web panel protects
+reference folders and requires Gemini consent. CI adds stored-path validation,
+four offline routes, gallery and web checks, the benchmark and Linux clock tests.
+The hardware guide stages session copies and checks their hashes. Controller
+selection still blocks physical qualification. The figures below describe the
+initial organization pass. See the draft PR for subsequent check results.
+
 ## Changes
 
 | Area | Change | Reason / review impact |

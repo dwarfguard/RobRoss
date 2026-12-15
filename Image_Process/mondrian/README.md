@@ -4,6 +4,33 @@ This module generates a Mondrian-style layout, converts it into continuous
 drawing paths, validates those paths, and creates static and animated SVG
 previews. Run all commands from the repository root.
 
+## Travel benchmark
+
+Run `python Image_Process/mondrian/benchmark.py` from the repository root.
+The [benchmark](benchmark.py) generates the same A4 monochrome plans for
+both strategies using seeds 0 through 99. The baseline draws one line per
+lift in creation order and original direction. The production planner chains
+nearby endpoints and greedily orders paths, allowing reversal.
+
+| Metric | Creation order | Planned |
+| --- | ---: | ---: |
+| Mean lifted XY distance per layout | 2,129.76 mm | 544.65 mm |
+| Pen-down paths across 100 layouts | 1,131 | 827 |
+
+Travel includes the approach from paper coordinate (0, 0) and jumps between
+paths. It excludes the final return, vertical moves, joint motion, acceleration,
+tool changes and controller latency. All 100 layouts had shorter travel in
+this sample. The heuristic has no guarantee of optimality or speedup on new inputs.
+
+The script runs the path validator and compares colored segments with
+multiplicity, allowing reversal. It cancels exact matches first, then pairs
+unmatched segments by closest endpoints within the planner's 0.5 mm tolerance.
+Four segments changed (seeds 24, 40, 75 and 99). The largest shift was 0.36 mm.
+For example, seed 24 connects x=172.94 to x=173.17 at y=216.27, slightly
+tilting an originally vertical line. This is a software approximation.
+Physical accuracy needs separate measurements. The test fails on missing or
+extra segments, excessive displacement or loss of aggregate travel savings.
+
 ## Quick Start
 
 Generate a reproducible Demo v1 artwork and its paths:

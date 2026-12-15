@@ -14,9 +14,10 @@ python tools/robross.py test
 python tools/robross.py test --suite mondrian --suite project
 ```
 
-Generation refuses existing runs, committed profile directories, the experiments
-directory and output paths outside the repository. It saves the effective config
-alongside the run. Gemini generation additionally requires `--allow-api`.
+Use a new direct child of `output/` named `local_<name>`. The CLI saves the
+effective config alongside the run and prints the SHA-256 of the command file.
+If generation fails, the partial run moves to `output/local_failed/<id>/` so
+you can retry without overwriting the diagnostics. Gemini generation additionally requires `--allow-api`.
 Direct module CLIs remain unchanged for advanced use and reference regeneration.
 
 `check_repository.py` checks Python syntax, JSON parsing, local Markdown link
@@ -26,9 +27,9 @@ isolation, helper AST equality, dry-run hardware defaults and experiment hashes.
 files; a stored `validation` badge is never treated as fresh evidence.
 
 `test` runs each route's unittest directory in a separate process. `sketch/`
-has no test suite on `sai`; its feature branch has newer tests. Project tests
-include a real offline Mondrian generation/validation run and reference-preservation
-checks. `--with-ros` requires a sourced ROS workspace and adds the ROS Python
+has no test suite on `sai`; its feature branch has newer tests. Install `requirements/dev.txt`
+for the project suite, which generates all four offline routes and checks
+gallery discovery, reference preservation, web deletion rules and API consent. `--with-ros` requires a sourced ROS workspace and adds the ROS Python
 suite; full C++/ament coverage still needs `colcon test`.
 
 `project_manifest.json` records route commands and intentional helper copies.

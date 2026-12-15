@@ -1,46 +1,68 @@
-# RobRoss / R.O.B Ross
+# RobRoss · Robot drawing from image to motion
 
-RobRoss converts prepared artwork into millimeter drawing paths and executes
-them with an Aubo i5 through ROS 2 Humble and MoveIt. The documented Demo v1
-baseline is monochrome pen drawing on A4 paper. Other image routes, larger
-canvases, color profiles, and camera-assisted teaching are optional extensions.
+RobRoss turns artwork into pen strokes on paper. A Python planner orders the
+strokes in millimeters. A separate ROS 2 Humble and MoveIt executor maps them
+onto a taught canvas for an Aubo i5. You can generate, inspect and benchmark
+the paths on a laptop with **Python 3.10+**. The A4 demo needs no robot, API key
+or third-party package.
 
-**Start with [project status](docs/STATUS.md).** `sai` is the base for this
-organization work, not a verified release: it contains newer hardware controls
-than `main`, but other branches contain unmerged work. The last dated hardware
-investigation records failures on August 11-12, 2026; this cleanup does not
-establish that the subsequent source has passed physical qualification.
+| Procedural lines | Sketch from a photo | Color regions |
+| --- | --- | --- |
+| ![A4 drawing with dashed pen-up travel](output/demo_v1_a4_pen/path_preview.svg) | ![Apple edges traced as pen strokes](output/sketch_demo_a4/sketch_path_preview.svg) | ![Quantized regions drawn as fills](output/image_to_mondrian_demo_a4/image_to_mondrian_path_preview.svg) |
 
-## Software quick start
+These are software previews. The physical baseline is a monochrome pen on A4.
+A [July session](docs/history/2026-07-31-hardware-status.md) recorded a supervised
+drawing. [August tests](docs/history/2026-08-11-12-root-cause-findings.md)
+exposed stale robot feedback and clock jumps. The current build still needs
+[physical qualification](docs/STATUS.md).
 
-Run commands from the repository root. The procedural Mondrian route needs
-only Python's standard library:
+## Run the offline demo
+
+From the repository root, run
 
 ```bash
-python tools/robross.py profiles
 python tools/robross.py generate --profile demo_v1_a4_pen --seed 123
-python tools/robross.py check
+python Image_Process/mondrian/benchmark.py
 python tools/robross.py test --suite mondrian
 ```
 
-The generation command writes a local run to `output/local_demo_v1_a4_pen/`,
-including the exact `_config.json` used. It does not overwrite the committed
-reference samples. Open `path_preview.svg` there, or run
-`python generate_output_gallery.py` and open `output/index.html`.
-Direct route CLIs remain supported; pass the same config to both Mondrian steps.
+Open `output/local_demo_v1_a4_pen/path_preview.svg`. Solid lines show strokes
+and dashed lines show travel with the pen raised. Seed 123 produces **22 commands
+and five continuous paths**. Compare the [reference JSON](output/demo_v1_a4_pen/painting_paths.json)
+with the [animated sequence](output/demo_v1_a4_pen/path_animation.svg).
+The CLI prints the file hash. For a second run, add `--output-dir output/local_second`
+to the generation command. Failed runs move to `output/local_failed/` for diagnosis.
 
-For image routes and the optional local web panel:
+## How much travel does ordering save?
+
+Across 100 A4 layouts, the [planner](Image_Process/mondrian/path_optimizer.py)
+reduced mean pen-up XY travel from **2,129.76 mm to 544.65 mm** compared with
+drawing lines as generated. It joins neighboring endpoints, then picks the
+nearest end of the next path. Four of 1,131 segments shifted at a join, by
+at most 0.36 mm. The **74.4% reduction** measures geometric distance only.
+[Reproduce the benchmark and inspect its limits](Image_Process/mondrian/README.md#travel-benchmark).
+
+## Inspect the engineering
+
+- [Path format](docs/reference/painting-paths-format.md) and [validation](Image_Process/mondrian/path_validation.py) separate drawing geometry from robot calibration.
+- [Motion translation](docs/reference/motion-translation.md) explains how paper coordinates become robot poses. [Executor checks](ros2/robross_painter/src/executor_safety.cpp) and [their tests](ros2/robross_painter/test/test_executor_safety.cpp) cover the motion boundary.
+- [Six recorded failures](docs/history/2026-08-11-12-root-cause-findings.md) show why a recent message timestamp alone cannot establish fresh joint feedback. [The remediation plan](docs/plans/hardware-remediation.md) tracks the response.
+
+## Try the image routes and local panel
 
 ```bash
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements/dev.txt
+python tools/robross.py profiles
+python tools/robross.py generate --profile sketch_demo_a4
+python tools/robross.py check --validate-paths
 python tools/robross.py test
 python webapp/app.py
 ```
 
-Open [the local panel](http://127.0.0.1:5050). Gemini API access and optional
+The repository check requires a Git checkout. Open [the local panel](http://127.0.0.1:5050). Gemini API access and optional
 face protection require separate dependencies; see [requirements](requirements/README.md).
 Software tests and previews do not move the arm.
 

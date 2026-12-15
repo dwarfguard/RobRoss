@@ -8,6 +8,7 @@ not be read as a current hardware qualification result.
 | --- | --- | --- |
 | `<profile-name>/` | Reference paths/previews for `configs/*.json` | Intentionally tracked; do not overwrite casually |
 | `local_<profile-name>/` | New wrapper-generated local run with `_config.json` | Ignored; reproducible preview workspace |
+| `local_failed/<id>/` | Incomplete CLI outputs retained for diagnosis | Ignored and excluded from the gallery |
 | `upload_*/` | Local web-panel uploads and runs | Ignored; contains user inputs |
 | [experiments/](experiments/README.md) | Ad hoc artwork and larger-canvas paths without complete provenance | Preserved bytes; manifest records old paths and hashes |
 | `gemini_mondrian_minions_a4/` | Older orphan sample with no matching config | Retained in place pending owner provenance decision; not listed by config-based gallery |

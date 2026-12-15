@@ -11,6 +11,7 @@ standard library, no dependency on any route's own code.
 """
 
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -115,6 +116,22 @@ def render_validation_badge(validation: dict) -> str:
     )
 
 
+def is_upload(run_dir: Path) -> bool:
+    """Only a panel-created run with a matching config can be removed."""
+    if not re.fullmatch(r"upload_[0-9]+_[a-z_]+", run_dir.name):
+        return False
+    if run_dir.resolve() != OUTPUT_DIR.resolve() / run_dir.name:
+        return False
+    config = run_dir / "_config.json"
+    if config.is_symlink():
+        return False
+    try:
+        data = json.loads(config.read_text(encoding="utf-8"))
+        return data["output"]["directory"] == f"output/{run_dir.name}"
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def render_card(run: dict, base_url: str = "", show_delete: bool = False) -> str:
     """base_url prefixes every file link/src - "" (default) gives paths
     relative to output/index.html itself, which is how the static CLI usage
@@ -162,7 +179,7 @@ def render_card(run: dict, base_url: str = "", show_delete: bool = False) -> str
         links.append(f"<a href='{escape(rel(files['animation_svg']))}'>animation</a>")
 
     delete_html = ""
-    if show_delete:
+    if show_delete and is_upload(run_dir):
         delete_html = f"""
   <form class="card-actions" method="post" action="{escape(base_url)}{escape(name)}/delete"
         onsubmit="return confirm('Delete output/{escape(name)}/? This cannot be undone.');">

@@ -2,11 +2,13 @@
 """Software-only project commands; route implementations remain independent."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((Path(__file__).with_name("project_manifest.json")).read_text(encoding="utf-8"))
@@ -33,15 +35,10 @@ def generate(args):
         output = ROOT / output
     output = output.resolve()
     output_root = (ROOT / "output").resolve()
-    if not output.is_relative_to(output_root) or output == output_root:
-        raise ValueError("Output must be a new run directory inside this repository's output/.")
-    reserved = {p.stem for p in (ROOT / "configs").glob("*.json")} | {
-        "experiments", "gemini_mondrian_minions_a4"
-    }
-    if output.relative_to(output_root).parts[0] in reserved:
-        raise ValueError("Refusing to overwrite reference or experimental artifacts; choose output/local_<name>.")
-    if output.exists() and any(output.iterdir()):
-        raise ValueError(f"Output already contains a run: {output}. Choose a new --output-dir.")
+    if output.parent != output_root or output.name == "local_failed" or not output.name.startswith("local_"):
+        raise ValueError("Use a direct child of output/ named local_<name> for gallery discovery.")
+    if output.exists():
+        raise ValueError(f"Output already contains a run or exists: {output}. Choose a new --output-dir.")
     config["output"]["directory"] = output.relative_to(ROOT).as_posix()
     if args.source:
         if "source_image" not in config:
@@ -52,16 +49,28 @@ def generate(args):
         if not source.is_file():
             raise ValueError(f"Source image is not a file: {source}")
         config["source_image"]["path"] = str(source.resolve())
-    output.mkdir(parents=True, exist_ok=True)
-    config_file = output / "_config.json"
-    config_file.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
-    for index, script in enumerate(MANIFEST["routes"][route]["scripts"]):
-        command = [sys.executable, script, "--config", str(config_file)]
-        if route == "mondrian" and index == 0:
-            command += ["--seed", str(args.seed)]
-        result = run(command)
-        if result:
-            return result
+    output.mkdir()
+    complete = False
+    try:
+        config_file = output / "_config.json"
+        config_file.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+        for index, script in enumerate(MANIFEST["routes"][route]["scripts"]):
+            command = [sys.executable, script, "--config", str(config_file)]
+            if route == "mondrian" and index == 0:
+                command += ["--seed", str(args.seed)]
+            result = run(command)
+            if result:
+                return result
+        paths = output / config["output"]["painting_paths_file"]
+        digest = hashlib.sha256(paths.read_bytes()).hexdigest()
+        print(f"SHA-256: {digest}  {paths}")
+        complete = True
+    finally:
+        if not complete:
+            failed = output_root / "local_failed" / uuid.uuid4().hex
+            failed.parent.mkdir(exist_ok=True)
+            output.rename(failed)
+            print(f"Incomplete run retained at {failed}. You can retry.", file=sys.stderr)
     print(f"Run: {output}")
     return 0
 
@@ -93,7 +102,7 @@ def main():
     generate_parser = commands.add_parser("generate", help="Generate an isolated local preview run")
     generate_parser.add_argument("--profile", default="demo_v1_a4_pen")
     generate_parser.add_argument("--seed", type=int, default=123)
-    generate_parser.add_argument("--output-dir", help="New run folder under output/ (paths relative to repo root)")
+    generate_parser.add_argument("--output-dir", help="New output/local_<name> directory, relative to the repository root")
     generate_parser.add_argument("--source", help="Source-image override (paths relative to repo root)")
     generate_parser.add_argument("--allow-api", action="store_true")
     tests = commands.add_parser("test", help="Run route suites in separate Python processes")

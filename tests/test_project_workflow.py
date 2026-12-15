@@ -10,8 +10,17 @@ import sys
 import tempfile
 import unittest
 import uuid
+from unittest.mock import patch
+from types import SimpleNamespace
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "webapp"))
+import app as panel
+import check_repository
+import robross
+
 CLI = ROOT / "tools/robross.py"
 
 
@@ -38,6 +47,8 @@ class ProjectWorkflowTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             paths = json.loads((output / "painting_paths.json").read_text(encoding="utf-8"))
             self.assertTrue(paths["validation"]["passed"])
+            self.assertEqual(paths["commands"], json.loads(reference.read_text())["commands"])
+            self.assertIn(hashlib.sha256((output / "painting_paths.json").read_bytes()).hexdigest(), result.stdout)
             self.assertGreater(len(paths["commands"]), 0)
             self.assertEqual(paths["canvas"]["width_mm"], 210)
             self.assertTrue((output / "_config.json").is_file())
@@ -51,10 +62,81 @@ class ProjectWorkflowTests(unittest.TestCase):
                 shutil.rmtree(output, ignore_errors=True)
 
     def test_reference_and_external_output_paths_are_rejected(self):
-        for destination in ("output/demo_v1_a4_pen", "output/experiments/new", "../outside", "output"):
+        for destination in ("output/demo_v1_a4_pen", "output/experiments/new", "../outside", "output", "output/local_test/nested", "output/upload_1_sketch"):
             with self.subTest(destination=destination):
                 result = self.invoke("generate", "--output-dir", destination)
                 self.assertEqual(result.returncode, 2, result.stderr)
+
+    def test_failed_run_can_be_retried_without_losing_diagnostics(self):
+        args = SimpleNamespace(profile="demo_v1_a4_pen", output_dir=None, seed=123, source=None)
+        config = robross.profile_config(args.profile)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "output").mkdir()
+            with (
+                patch.object(robross, "ROOT", root),
+                patch.object(robross, "profile_config", return_value=config),
+                patch.object(robross, "run", return_value=1),
+                patch("sys.stderr"),
+            ):
+                for _ in range(2):
+                    self.assertEqual(robross.generate(args), 1)
+                self.assertEqual(len(list(root.glob("output/local_failed/*/_config.json"))), 2)
+
+    def test_missing_worktree_file_fails_check(self):
+        with patch.object(check_repository, "repository_files", return_value=["missing.cpp"]), patch("sys.stderr"):
+            self.assertEqual(check_repository.check(), 1)
+
+    def test_offline_images_generate_discoverable_previews(self):
+        for profile in ("sketch_demo_a4", "image_to_mondrian_demo_a4", "line_art_demo_a4"):
+            with self.subTest(profile=profile), tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="local_test_") as tmp:
+                output = Path(tmp)
+                output.rmdir()  # generator takes exclusive ownership of a new directory
+                result = self.invoke("generate", "--profile", profile, "--output-dir", str(output))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                runs = panel.generate_output_gallery.collect_runs()
+                run = next(r for r in runs if r["name"] == output.name)
+                files = run["files"]
+                paths = json.loads((output / files["paths_json"]).read_text(encoding="utf-8"))
+                self.assertTrue(paths["commands"])
+                self.assertTrue(paths["validation"]["passed"])
+                self.assertTrue(ElementTree.parse(output / files["path_preview_svg"]).getroot().tag.endswith("svg"))
+
+    def test_panel_routes_match_manifest(self):
+        routes = robross.MANIFEST["routes"]
+        adapters = panel.route_adapters.ROUTE_ADAPTERS
+        self.assertEqual(set(routes), set(adapters))
+        for key, adapter in adapters.items():
+            self.assertEqual([step[0] for step in adapter["steps"]], routes[key]["scripts"])
+            template = robross.profile_config(Path(adapter["template_config"]).stem)
+            self.assertEqual(template["style"], key)
+            self.assertEqual("source_image" in template, adapter["needs_source_image"])
+
+    def test_panel_read_only_references_and_api_consent(self):
+        client = panel.app.test_client()
+        html = client.get("/")
+        self.assertEqual(html.status_code, 200)
+        self.assertNotIn(b"/output/demo_v1_a4_pen/delete", html.data)
+        with client.get("/output/demo_v1_a4_pen/path_preview.svg") as response:
+            self.assertEqual(response.status_code, 200)
+        with patch.object(panel.shutil, "rmtree") as remove, patch.object(panel.generate_output_gallery, "main"):
+            for name in ("experiments", "demo_v1_a4_pen", "local_demo_v1_a4_pen", "upload_1_sketch"):
+                self.assertEqual(client.post(f"/output/{name}/delete").status_code, 400)
+            remove.assert_not_called()
+        with patch.object(panel.route_adapters, "run_route") as run:
+            self.assertEqual(client.post("/process", data={"route": "gemini_mondrian"}).status_code, 400)
+            run.assert_not_called()
+
+    def test_panel_can_delete_only_matching_upload(self):
+        gallery = panel.generate_output_gallery
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gallery, "OUTPUT_DIR", Path(tmp)), patch.object(gallery, "main"):
+            upload = Path(tmp) / "upload_123_mondrian"
+            upload.mkdir()
+            client = panel.app.test_client()
+            for directory, status in (("output/experiments", 400), ("output/" + upload.name, 303)):
+                (upload / "_config.json").write_text(json.dumps({"output": {"directory": directory}}))
+                self.assertEqual(client.post(f"/output/{upload.name}/delete").status_code, status)
+            self.assertFalse(upload.exists())
 
     def test_paid_route_requires_explicit_opt_in(self):
         result = self.invoke("generate", "--profile", "gemini_mondrian_demo_a4")
