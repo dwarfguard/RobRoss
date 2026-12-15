@@ -5,7 +5,6 @@ The repository is organized around the documented A4 baseline while they remain 
 
 | Priority | Decision / missing evidence | What was done | Owner action |
 | --- | --- | --- | --- |
-| 1 | Attribution and media | Linked robotics contributions and credited mechanical design separately | Confirm collaborator names, image rights and internship publication terms before adding session photos or recordings |
 | 1 | Current physical qualification | Preserved later safety/timing code, separated dated success and failure reports, made hardware templates dry-run | Identify the current host/build and provide post-remediation test results; repeat supervised qualification if absent |
 | 1 | Driver/controller provenance | Kept manifest pinned at `cfd70d5`; flagged Baoshan variant's `71996f8` driver and upstream `81284e1` controller expectations | Choose the tested driver/controller pair, controller fork and immutable revision; update manifest/provenance together after tests |
 | 1 | Tool/canvas/camera state | Preserved measurements and file paths; added calibration provenance | Confirm physical mount and TCP, camera resolution, marker sizes and canvas; re-teach/recalibrate on changes |
