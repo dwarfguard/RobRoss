@@ -100,7 +100,7 @@ origin, so no axis flip is needed (unlike the `raymond` branch's
 stroke into one `move_to -> lower_tool -> paint_stroke (x N) -> lift_tool`
 sequence — one straight `paint_stroke` per consecutive point pair, since a
 curved traced line becomes multiple straight strokes (see
-`docs/painting-paths-format.md`). A single `select_tool`/`dip_paint`
+`docs/reference/painting-paths-format.md`). A single `select_tool`/`dip_paint`
 (black) is emitted once up front, since this route only ever produces one
 monochrome pen tool.
 

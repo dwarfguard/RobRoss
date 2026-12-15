@@ -1,4 +1,4 @@
-# This file is maintained byte-for-byte identical to the canonical source:
+# This file keeps the same implementation as the canonical source (headers may differ):
 #   Image_Process/image_to_mondrian/region_fill.py
 """Scanline fill for an arbitrary-shape region mask: erode inward (so
 strokes don't bleed into a neighboring color's territory), then fill each

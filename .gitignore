@@ -27,3 +27,17 @@ log/
 
 #test bag
 robross_phase2_20260724_144321/
+
+# Local environments, test reports, secrets, and new local generation runs
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+output/local_*/
+output/experiments/local_*/
+*.db3
+*.mcap

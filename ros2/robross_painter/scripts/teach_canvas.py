@@ -560,7 +560,7 @@ class TeachCanvas(Node):
             "# canvas_z_correction_coeffs [a,b,c,d,e,f]: quadratic surface "
             "z(x,y)=a+b*x+c*y+d*x*y+e*x^2+f*y^2 (mm, x/y in canvas mm).\n"
             "# Measured flatness record only — NOT applied by the executor "
-            "(see docs/aubo-painting-current-status-2026-07-31.md).\n"
+            "(see docs/STATUS.md).\n"
             f"# plane_bias_mm: {bias_mm} (origin sits this far behind the "
             "raw top_left, along the canvas normal into the wall)\n"
             f"# top_left:     {tl.tolist()}\n"

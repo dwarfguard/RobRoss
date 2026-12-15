@@ -1,3 +1,7 @@
+> Historical calibration record and issue draft. Its measurements describe
+> the original mount. See [record provenance](../../eye_in_hand/CALIBRATION_RECORDS.md)
+> before reusing any stored calibration.
+
 # 手眼标定状态说明 / Hand-Eye Calibration Status
 
 **Status:** Issue draft — 可直接贴到 GitHub

@@ -112,5 +112,5 @@ once on the first fresh sample when settling is disabled.
 
 Treat shipped values as reviewed starting points, not proof that physical
 geometry has been measured. Follow the
-[hardware run guide](../../docs/hardware_run_guide.md) before every real-arm
+[hardware run guide](../../docs/guides/hardware-run.md) before every real-arm
 session.

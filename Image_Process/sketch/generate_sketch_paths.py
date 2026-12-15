@@ -12,7 +12,7 @@ Image_Process/mondrian/generate_painting_paths.py
 (select_tool/dip_paint/move_to/lower_tool/paint_stroke/lift_tool), so it is
 consumable by the same ros2/robross_painter executor: a curved traced line
 becomes one lower_tool/lift_tool bracket containing a straight paint_stroke
-per consecutive point pair (see docs/painting-paths-format.md: "A
+per consecutive point pair (see docs/reference/painting-paths-format.md: "A
 paint_stroke is one straight line; curves are multiple strokes.").
 """
 
