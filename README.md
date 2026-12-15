@@ -1,7 +1,11 @@
 # RobRoss · Robot drawing from image to motion
 
-RobRoss turns artwork into pen strokes on paper. A Python planner orders the
-strokes in millimeters. A separate ROS 2 Humble and MoveIt executor maps them
+RobRoss explores how a robot can draw reliably on real paper. The challenge
+is to preserve the artist's lines as the pen lifts, changes direction and
+returns to a surface that may be slightly tilted or uneven.
+
+A Python planner orders strokes in millimeters. A separate ROS 2 Humble
+and MoveIt executor maps them
 onto a taught canvas for an Aubo i5. You can generate, inspect and benchmark
 the paths on a laptop with **Python 3.10+**. The A4 demo needs no robot, API key
 or third-party package.
@@ -65,6 +69,19 @@ python webapp/app.py
 The repository check requires a Git checkout. Open [the local panel](http://127.0.0.1:5050). Gemini API access and optional
 face protection require separate dependencies; see [requirements](requirements/README.md).
 Software tests and previews do not move the arm.
+
+## Project and contributors
+
+Bryan leads the robotics software and system integration work. His contributions
+include the [ROS 2 drawing executor](https://github.com/dwarfguard/RobRoss/commit/e82a8fefc6011748f77b4883ebe0bd8bd25937c9),
+[continuous drawing and travel planning](https://github.com/dwarfguard/RobRoss/commit/1afa483f06e5b7981821ded4b3314a00267fbc22),
+[endpoint settling checks](https://github.com/dwarfguard/RobRoss/commit/6b8b8bcbaa7e1c3eb94667ff05bc46479cbe16bf)
+and [hardware diagnostics](https://github.com/dwarfguard/RobRoss/commit/34543b24de2090183af8f6035b16b57212e19ddb).
+
+Collaborators designed the [mechanical parts](CAD/README.md). The project also
+includes contributions to image processing, the web panel, gripper firmware
+and eye-in-hand calibration. See the [commit history](https://github.com/dwarfguard/RobRoss/commits/sai/)
+for individual changes.
 
 ## Find the right entry point
 
