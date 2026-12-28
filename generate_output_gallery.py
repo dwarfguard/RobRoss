@@ -10,10 +10,13 @@ only uses relative <img>/<a> paths, which load fine under file://). Pure
 standard library, no dependency on any route's own code.
 """
 
+from functools import lru_cache
 import json
+import logging
 import re
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parent
 CONFIGS_DIR = REPO_ROOT / "configs"
@@ -44,57 +47,68 @@ def resolve_output_files(output_config: dict) -> dict:
     return files
 
 
-def _load_run(name: str, run_dir: Path, config: dict) -> dict:
+@lru_cache(maxsize=256)
+def _summary(path: Path, mtime_ns: int, size: int, inode: int) -> dict:
+    """Cache card metadata only. File identity and revision are part of the key."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("commands"), list):
+        raise ValueError("Expected a command file")
+    if not isinstance(data.get("style", "?"), str):
+        raise ValueError("Invalid style")
+    for key in ("canvas", "debug", "validation"):
+        if not isinstance(data.get(key, {}), dict):
+            raise ValueError(f"Invalid {key}")
+    if not isinstance(data.get("validation", {}).get("errors", []), list):
+        raise ValueError("Invalid validation errors")
+    return {k: data[k] for k in ("style", "canvas", "debug", "validation") if k in data}
+
+
+def run_files(run_dir: Path) -> dict:
+    """Resolve the public artifacts of one run without exposing uploads or configs."""
+    if run_dir.resolve() != OUTPUT_DIR.resolve() / run_dir.name:
+        raise ValueError("Linked or external run")
+    config_path = CONFIGS_DIR / f"{run_dir.name}.json"
+    if not config_path.is_file():
+        config_path = run_dir / "_config.json"
+    if not config_path.is_file() or config_path.is_symlink():
+        return {}
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or not isinstance(config.get("output"), dict):
+        raise ValueError("Invalid output configuration")
     files = resolve_output_files(config["output"])
-    if "paths_json" not in files:
-        return None
-    paths_json_path = run_dir / files["paths_json"]
-    if not paths_json_path.is_file():
-        return None
-    painting_paths = json.loads(paths_json_path.read_text(encoding="utf-8"))
-    return {
-        "name": name,
-        "run_dir": run_dir,
-        "config": config,
-        "files": files,
-        "painting_paths": painting_paths,
-        # Proxy for "when was this generated" - the main artifact's mtime,
-        # not a separately-tracked field, so nothing new needs maintaining.
-        "created_ts": paths_json_path.stat().st_mtime,
-    }
+    allowed = {}
+    for role, filename in files.items():
+        if not isinstance(filename, str) or not re.fullmatch(r"[A-Za-z0-9_-]+\.(json|svg|png)", filename):
+            raise ValueError("Invalid output filename")
+        path = run_dir / filename
+        if path.is_file() and not path.is_symlink() and filename != "_config.json":
+            allowed[role] = filename
+    return allowed
 
 
 def collect_runs() -> list:
-    """Two sources of runs, merged: hand-curated profiles in `configs/*.json`
-    (matched to `output/<config-stem>/`), and ad-hoc runs (e.g. from
-    webapp/'s uploads) that carry their own `output/<name>/_config.json`
-    instead of a `configs/` entry - `configs/` stays reserved for the
-    documented, hand-maintained profile list."""
+    """Collect lightweight cards and skip incomplete runs during generation."""
     runs = []
-    seen_names = set()
-
-    for config_path in sorted(CONFIGS_DIR.glob("*.json")):
-        name = config_path.stem
-        run_dir = OUTPUT_DIR / name
+    for run_dir in sorted(OUTPUT_DIR.iterdir()):
         if not run_dir.is_dir():
             continue
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-        run = _load_run(name, run_dir, config)
-        if run:
-            runs.append(run)
-            seen_names.add(name)
-
-    for run_dir in sorted(OUTPUT_DIR.iterdir()):
-        if not run_dir.is_dir() or run_dir.name in seen_names:
+        try:
+            files = run_files(run_dir)
+            if "paths_json" not in files:
+                continue
+            path = run_dir / files["paths_json"]
+            stat = path.stat()
+            summary = _summary(path, stat.st_mtime_ns, stat.st_size, stat.st_ino)
+        except (OSError, ValueError, RuntimeError) as exc:
+            logging.warning("Skipping gallery run %s (%s)", run_dir.name, type(exc).__name__)
             continue
-        generated_config_path = run_dir / "_config.json"
-        if not generated_config_path.is_file():
-            continue
-        config = json.loads(generated_config_path.read_text(encoding="utf-8"))
-        run = _load_run(run_dir.name, run_dir, config)
-        if run:
-            runs.append(run)
-
+        runs.append({
+            "name": run_dir.name,
+            "run_dir": run_dir,
+            "files": files,
+            "painting_paths": summary,
+            "created_ts": stat.st_mtime,
+        })
     return runs
 
 
@@ -152,25 +166,25 @@ def render_card(run: dict, base_url: str = "", show_delete: bool = False) -> str
     validation = painting_paths.get("validation", {"passed": None, "errors": []})
     debug = painting_paths.get("debug", {})
 
-    rel = lambda filename: f"{base_url}{name}/{filename}"
+    rel = lambda filename: f"{base_url}{quote(name)}/{filename}"
 
     preview_html = ""
     if "quantized_png" in files:
         preview_html += (
             f"<a href='{escape(rel(files['quantized_png']))}' target='_blank'>"
-            f"<img class='thumb' src='{escape(rel(files['quantized_png']))}' "
+            f"<img loading='lazy' class='thumb' src='{escape(rel(files['quantized_png']))}' "
             f"alt='{escape(name)} quantized preview'></a>"
         )
     if "path_preview_svg" in files:
         preview_html += (
             f"<a href='{escape(rel(files['path_preview_svg']))}' target='_blank'>"
-            f"<img class='thumb' src='{escape(rel(files['path_preview_svg']))}' "
+            f"<img loading='lazy' class='thumb' src='{escape(rel(files['path_preview_svg']))}' "
             f"alt='{escape(name)} path preview'></a>"
         )
     if "artwork_preview_svg" in files:
         preview_html += (
             f"<a href='{escape(rel(files['artwork_preview_svg']))}' target='_blank'>"
-            f"<img class='thumb' src='{escape(rel(files['artwork_preview_svg']))}' "
+            f"<img loading='lazy' class='thumb' src='{escape(rel(files['artwork_preview_svg']))}' "
             f"alt='{escape(name)} artwork preview'></a>"
         )
 

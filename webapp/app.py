@@ -20,7 +20,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-from flask import Flask, redirect, request, send_from_directory, url_for
+from flask import Flask, abort, redirect, request, send_from_directory, url_for
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))  # to import generate_output_gallery below
@@ -144,7 +144,21 @@ def render_error(message: str) -> str:
 
 @app.route("/output/<path:filename>")
 def output_files(filename):
-    return send_from_directory(generate_output_gallery.OUTPUT_DIR, filename)
+    parts = filename.split("/")
+    if len(parts) != 2 or not parts[0] or parts[0] in (".", ".."):
+        abort(404)
+    name, artifact = parts
+    gallery = generate_output_gallery
+    directory = gallery.OUTPUT_DIR / name
+    if directory.name != name or directory.parent != gallery.OUTPUT_DIR:
+        abort(404)
+    try:
+        files = gallery.run_files(directory)
+    except (OSError, ValueError, RuntimeError):
+        abort(404)
+    if artifact not in files.values():
+        abort(404)
+    return send_from_directory(directory, artifact)
 
 
 @app.route("/output/<name>/delete", methods=["POST"])

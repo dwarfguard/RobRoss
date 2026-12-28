@@ -8,6 +8,8 @@ __pycache__/
 # output/ stays committed on purpose: seed-123 reference samples.
 #output/
 output/upload_*
+# Generated gallery includes local run names and debug summaries.
+/output/index.html
 
 # Editor/IDE temp files
 ~$*

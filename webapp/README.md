@@ -22,7 +22,10 @@ Then open **http://127.0.0.1:5050**.
 This is a **local dev tool only**: no authentication, binds to `127.0.0.1`
 (localhost) on purpose. Do not change the host to `0.0.0.0` or otherwise
 expose it to a network - anyone who can reach it can run arbitrary generation
-jobs and read anything under `output/`.
+jobs and read generated gallery artifacts. The panel serves only the generated
+files listed on cards. Original uploads and configs stay on disk. The local
+HTML index is ignored by Git. The panel caches card summaries in memory and
+refreshes them when the command file changes.
 
 ## What happens when you click Process
 

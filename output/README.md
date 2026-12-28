@@ -16,7 +16,7 @@ not be read as a current hardware qualification result.
 | `arm_tracking_*_paths.json` | Direction/reversal/curve hover fixtures | Stable paths retained for the hardware guide |
 | `curve_test_paths.json`, `curve_test_preview.svg` | Historical contact test fixture | Retained stable paths; generator now writes profile-local files |
 | `line_art_line_39_repro_paths.json` | Reproduction fixture | Retained stable path |
-| `index.html` | Generated static gallery | Regenerate with `python generate_output_gallery.py` |
+| `index.html` | Ignored local gallery with run names and summaries | Regenerate with `python generate_output_gallery.py` |
 
 `generate_curve_test.py --config configs/demo_v1_a4_pen.json` writes into
 `output/demo_v1_a4_pen/`, so newly generated curve files are profile-local.
