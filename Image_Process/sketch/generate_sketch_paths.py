@@ -9,11 +9,10 @@ unlike the mondrian route, since there's no vector design to describe first.
 
 The output uses the exact same command vocabulary as
 Image_Process/mondrian/generate_painting_paths.py
-(select_tool/dip_paint/move_to/lower_tool/paint_stroke/lift_tool), so it is
-consumable by the same ros2/robross_painter executor: a curved traced line
-becomes one lower_tool/lift_tool bracket containing a straight paint_stroke
-per consecutive point pair (see docs/painting-paths-format.md: "A
-paint_stroke is one straight line; curves are multiple strokes.").
+(select_tool/dip_paint/move_to/lower_tool/paint_path/lift_tool), so it is
+consumable by the same ros2/robross_painter executor. Each traced line is one
+continuous paint_path (like the line_art route), so the robot draws it as a
+single trajectory instead of stopping after every segment.
 """
 
 import argparse
@@ -53,13 +52,13 @@ def lower_tool(label: str) -> dict:
     return {"command": "lower_tool", "label": label}
 
 
-def paint_stroke(from_point, to_point, color: str, label: str) -> dict:
+def paint_path(points, color: str, label: str) -> dict:
+    """Continuous pen-down polyline through already-rounded points."""
     return {
-        "command": "paint_stroke",
+        "command": "paint_path",
         "label": label,
         "color": color,
-        "from_mm": [round(from_point[0], 2), round(from_point[1], 2)],
-        "to_mm": [round(to_point[0], 2), round(to_point[1], 2)],
+        "points_mm": [[x, y] for x, y in points],
     }
 
 
@@ -117,23 +116,25 @@ def build_canvas_strokes(config: dict) -> tuple:
 # --- Ordered strokes -> path commands -----------------------------------
 
 def stroke_to_commands(points, stroke_index: int) -> list:
-    """One traced line -> move_to + lower_tool + one paint_stroke per
-    consecutive point pair + lift_tool. Consecutive duplicate points
-    (possible after simplification of very short/noisy loops) are
-    collapsed so no zero-length paint_stroke is emitted."""
+    """One traced line -> move_to + lower_tool + a single paint_path through
+    every point + lift_tool. Points are rounded to the output precision before
+    consecutive duplicates (possible for very short/noisy loops) are collapsed,
+    so no zero-length segment is emitted."""
     label = f"sketch_line_{stroke_index}"
-    deduped = [points[0]]
-    for point in points[1:]:
-        if point != deduped[-1]:
+    deduped = []
+    for x, y in points:
+        point = (round(x, 2), round(y, 2))
+        if not deduped or point != deduped[-1]:
             deduped.append(point)
     if len(deduped) < 2:
         return []
 
-    commands = [move_to(deduped[0][0], deduped[0][1], label), lower_tool(label)]
-    for from_point, to_point in zip(deduped, deduped[1:]):
-        commands.append(paint_stroke(from_point, to_point, LINE_COLOR, label))
-    commands.append(lift_tool(label))
-    return commands
+    return [
+        move_to(deduped[0][0], deduped[0][1], label),
+        lower_tool(label),
+        paint_path(deduped, LINE_COLOR, label),
+        lift_tool(label),
+    ]
 
 
 def build_commands(ordered_strokes: list) -> list:
@@ -144,8 +145,12 @@ def build_commands(ordered_strokes: list) -> list:
 
 
 def build_painting_paths(commands: list, config: dict, config_path: Path, image_path: Path, pen_up_travel_mm: dict) -> dict:
-    stroke_commands = [cmd for cmd in commands if cmd["command"] == "paint_stroke"]
-    total_distance = sum(math.dist(cmd["from_mm"], cmd["to_mm"]) for cmd in stroke_commands)
+    path_commands = [cmd for cmd in commands if cmd["command"] == "paint_path"]
+    total_distance = sum(
+        math.dist(a, b)
+        for cmd in path_commands
+        for a, b in zip(cmd["points_mm"], cmd["points_mm"][1:])
+    )
 
     def count_commands(command_name: str) -> int:
         return sum(1 for cmd in commands if cmd["command"] == command_name)
@@ -176,7 +181,7 @@ def build_painting_paths(commands: list, config: dict, config_path: Path, image_
         "commands": commands,
         "debug": {
             "num_commands": len(commands),
-            "num_paint_stroke_commands": len(stroke_commands),
+            "num_paint_path_commands": len(path_commands),
             "estimated_total_paint_distance_mm": round(total_distance, 2),
             "num_traced_lines": count_commands("lower_tool"),
             "num_select_tool_commands": count_commands("select_tool"),
@@ -192,7 +197,7 @@ def build_painting_paths(commands: list, config: dict, config_path: Path, image_
 # --- SVG preview ---------------------------------------------------------
 
 def render_svg(painting_paths: dict) -> str:
-    """Draw every paint_stroke command as a line, for a quick visual check."""
+    """Draw every paint_path command as a polyline, for a quick visual check."""
     canvas = painting_paths["canvas"]
     width_mm = canvas["width_mm"]
     height_mm = canvas["height_mm"]
@@ -201,14 +206,14 @@ def render_svg(painting_paths: dict) -> str:
     elements = [f'<rect x="0" y="0" width="{width_mm}" height="{height_mm}" fill="white" />']
 
     for cmd in painting_paths["commands"]:
-        if cmd["command"] != "paint_stroke":
+        if cmd["command"] != "paint_path":
             continue
-        x1, y1 = cmd["from_mm"]
-        x2, y2 = cmd["to_mm"]
+        points_attr = " ".join(f"{x},{y}" for x, y in cmd["points_mm"])
         elements.append(
-            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
+            f'<polyline points="{points_attr}" fill="none" '
             f'stroke="{escape(cmd["color"])}" stroke-width="{tool_width}" '
-            f'stroke-linecap="round" stroke-opacity="{STROKE_PREVIEW_OPACITY}" />'
+            f'stroke-linecap="round" stroke-linejoin="round" '
+            f'stroke-opacity="{STROKE_PREVIEW_OPACITY}" />'
         )
 
     svg_body = "\n  ".join(elements)

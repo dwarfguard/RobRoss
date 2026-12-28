@@ -10,8 +10,7 @@ painting_plan.json, like the sketch route.
       -> path_ordering.order_strokes()  (greedy nearest-neighbor travel order)
       -> generate_line_art_paths.py     -> output/<painting_paths_file> (+ preview SVG)
 
-Unlike the sketch route (which emits one paint_stroke per point pair),
-each traced line here becomes a single paint_path command - a continuous
+As in the sketch route, each traced line here becomes a single paint_path command - a continuous
 polyline, same as Image_Process/mondrian/generate_painting_paths.py uses
 for curved/long lines (see docs/painting-paths-format.md). This suits
 line_art's typical input better: a diagram's outline or a hatching mark is
