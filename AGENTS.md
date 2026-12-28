@@ -2,11 +2,13 @@
 
 Read `README.md` and `CLAUDE.md` before making changes.
 
-## Branches: `sai` is now the main branch (changed 2026-12-28)
+## Branches: `sai` is now the main branch (decided 2026-12-28)
 
-- **`sai` is the GitHub default branch.** It replaces `main` as the project's
-  main line. This was a default-branch change: nothing was renamed, merged,
-  force-pushed or deleted.
+- **Treat `sai` as the main branch.** It replaces `main` as the project's main
+  line by owner decision. Nothing was renamed, merged, force-pushed or deleted.
+- **The GitHub default-branch setting may still say `main`** until the owner
+  switches it. Follow this file either way, and name `sai` explicitly when
+  cloning, branching or opening pull requests.
 - **Start new branches from the latest `origin/sai`** and open pull requests
   into `sai`.
 - **`main` is a frozen backup** at `ddd81d3` (2026-08-12). Do not commit to it,
@@ -18,16 +20,17 @@ Read `README.md` and `CLAUDE.md` before making changes.
 - A ruleset called "MainProtection" covers both `main` and `sai`. Do not bypass
   or edit it. Leave merging to the repository owner.
 
-If you have an existing clone, update its idea of the default branch:
+In an existing clone:
 
 ```bash
 git fetch origin
-git remote set-head origin --auto   # should report: sai
+git switch -c <your-branch> origin/sai
+git remote set-head origin sai   # local convenience only
 ```
 
 If your current branch started from `main`, move the work onto `sai` before
-opening a pull request. Older notes that call `main` the default branch are out
-of date, including `docs/maintenance/BRANCHES.md` and
+opening a pull request. Older notes that treat `main` as the project's main
+line are out of date, including `docs/maintenance/BRANCHES.md` and
 `docs/maintenance/OWNER_REVIEW.md` in #43.
 
 ## Work in progress to coordinate with
