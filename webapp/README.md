@@ -13,7 +13,7 @@ terminal. It doesn't change any route's own generation logic.
 ## Install & run
 
 ```bash
-pip install flask
+python3 -m pip install -r requirements/web.txt
 python3 webapp/app.py
 ```
 
@@ -22,9 +22,15 @@ Then open **http://127.0.0.1:5050**.
 This is a **local dev tool only**: no authentication, binds to `127.0.0.1`
 (localhost) on purpose. Do not change the host to `0.0.0.0` or otherwise
 expose it to a network - anyone who can reach it can run arbitrary generation
-jobs and read anything under `output/`.
+jobs and read generated gallery artifacts. The panel serves only the generated
+files listed on cards. Original uploads and configs stay on disk. The local
+HTML index is ignored by Git. The panel caches card summaries in memory and
+refreshes them when the command file changes.
 
 ## What happens when you click Process
+
+Gemini requires separate dependencies and explicit permission to send
+the image to the paid API. Other routes run locally.
 
 1. A new `output/upload_<timestamp>_<route>/` directory is created.
 2. If the route needs a source image (every route except `mondrian`), the
@@ -48,7 +54,9 @@ jobs and read anything under `output/`.
 
 ## Deleting a run
 
-Every card in the gallery has a **Delete run** button. It deletes the whole
+Only matching `upload_<timestamp>_<route>` runs created by the web panel
+have a **Delete run** button. The server also enforces this restriction.
+Reference samples, CLI outputs and experiments are protected. It deletes the whole
 `output/<name>/` folder in one go - not individual files inside it, since a
 run's `painting_paths.json` and its preview files are one coherent unit
 (deleting just one would leave the rest orphaned and broken in the gallery,
@@ -68,13 +76,13 @@ delete request.
 
 ## Adding a new route
 
-Everything route-specific lives in `route_adapters.py`'s `ROUTE_ADAPTERS`
+The web panel registry lives in `route_adapters.py`'s `ROUTE_ADAPTERS`
 dict - one route generation approach (see the root `CLAUDE.md`'s "one
 subfolder per artwork-generation algorithm" convention) maps to one entry:
 a display label, which existing config to clone as a template, whether it
 needs an uploaded photo, and the ordered list of scripts to run. Adding a
-future route needs one new dict entry here - nothing in `app.py` or
-`generate_output_gallery.py` needs to change.
+future route also requires a matching entry in `tools/project_manifest.json`.
+The project tests cross-check both lists and their templates.
 
 ## Not in scope here
 

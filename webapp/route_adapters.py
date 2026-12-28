@@ -13,7 +13,6 @@ existing CLI exactly the way the docs already describe
 imported directly.
 """
 
-import copy
 import json
 import random
 import subprocess
@@ -83,18 +82,17 @@ def run_route(route_key: str, uploaded_file=None) -> str:
     """uploaded_file is a Werkzeug FileStorage (or None for routes that
     don't need one). Returns the new run's name (output/<name>/)."""
     adapter = ROUTE_ADAPTERS[route_key]
-    run_name = f"upload_{int(time.time())}_{route_key}"
+    run_name = f"upload_{time.time_ns()}_{route_key}"
     run_dir = OUTPUT_DIR / run_name
+    if adapter["needs_source_image"] and (uploaded_file is None or not uploaded_file.filename):
+        raise ValueError(f"route '{route_key}' requires an uploaded image")
     run_dir.mkdir(parents=True)
 
     template_path = REPO_ROOT / adapter["template_config"]
     config = json.loads(template_path.read_text(encoding="utf-8"))
-    config = copy.deepcopy(config)
     config["output"]["directory"] = f"output/{run_name}"
 
     if adapter["needs_source_image"]:
-        if uploaded_file is None or not uploaded_file.filename:
-            raise ValueError(f"route '{route_key}' requires an uploaded image")
         saved_name = f"upload_{_slugify(uploaded_file.filename)}"
         saved_path = run_dir / saved_name
         uploaded_file.save(saved_path)
@@ -112,7 +110,7 @@ def run_route(route_key: str, uploaded_file=None) -> str:
             str(config_path.relative_to(REPO_ROOT)),
         ] + [arg.format(seed=seed) for arg in extra_args]
         result = subprocess.run(
-            args, cwd=REPO_ROOT, capture_output=True, text=True
+            args, cwd=REPO_ROOT, capture_output=True, encoding="utf-8", errors="replace"
         )
         if result.returncode != 0:
             raise RouteRunError(script, result.returncode, result.stderr)

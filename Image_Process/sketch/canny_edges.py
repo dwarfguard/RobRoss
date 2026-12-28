@@ -33,46 +33,61 @@ def extract_strokes(image_path, threshold1: float, threshold2: float):
     edges = cv2.Canny(img, threshold1=threshold1, threshold2=threshold2)
     skeleton = skeletonize(edges > 0)
 
-    all_pixels = set(map(tuple, np.argwhere(skeleton)))
-
-    def neighbors(pixel):
-        y, x = pixel
-        return [(y + dy, x + dx) for dy, dx in NEIGHBORS_8 if (y + dy, x + dx) in all_pixels]
-
-    degree = {p: len(neighbors(p)) for p in all_pixels}
-    nodes = {p for p, d in degree.items() if d != 2}  # endpoints (deg 1) and junctions (deg >= 3)
-
-    visited_edges = set()
-    strokes_yx = []  # list of (points_yx, is_closed)
-
-    def walk(start, first_step):
-        path = [start, first_step]
-        visited_edges.add(frozenset((start, first_step)))
-        prev, current = start, first_step
-        while degree.get(current) == 2 and current not in nodes:
-            nxt = next((p for p in neighbors(current) if p != prev), None)
-            if nxt is None or frozenset((current, nxt)) in visited_edges:
-                break
-            visited_edges.add(frozenset((current, nxt)))
-            path.append(nxt)
-            prev, current = current, nxt
-        return path
-
-    # Open branches: walk from every junction/endpoint out to the next node.
-    for node in nodes:
-        for nbr in neighbors(node):
-            if frozenset((node, nbr)) not in visited_edges:
-                strokes_yx.append((walk(node, nbr), False))
-
-    # Closed loops made entirely of degree-2 pixels (no junctions/endpoints at all).
-    for pixel in all_pixels - nodes:
-        unvisited = [p for p in neighbors(pixel) if frozenset((pixel, p)) not in visited_edges]
-        if unvisited:
-            strokes_yx.append((walk(pixel, unvisited[0]), True))
-
-    strokes_xy = [([(x, y) for y, x in points_yx], closed) for points_yx, closed in strokes_yx]
+    strokes_xy = trace_skeleton(skeleton)
     height, width = skeleton.shape
     return strokes_xy, (width, height)
+
+
+def trace_skeleton(skeleton):
+    """Walk each undirected 8-neighbor edge once, preserving the original order."""
+    if skeleton.ndim != 2:
+        raise ValueError("Expected a two-dimensional skeleton")
+    if not skeleton.size:
+        return []
+    skeleton = skeleton.astype(bool, copy=False)
+    # Each nonzero kernel weight names one neighbor in NEIGHBORS_8 order.
+    # Opposite directions are paired as bits 0/7, 1/6, 2/5 and 3/4.
+    kernel = np.zeros((3, 3), dtype=np.float32)
+    for i, (dy, dx) in enumerate(NEIGHBORS_8):
+        kernel[dy + 1, dx + 1] = 1 << i
+    masks = cv2.filter2D(skeleton.astype(np.uint8), -1, kernel,
+                         borderType=cv2.BORDER_CONSTANT)
+    rows, cols = np.nonzero(skeleton)
+    # Native integers keep graph traversal out of NumPy scalar arithmetic.
+    coordinates = zip(rows.tolist(), cols.tolist())
+    remaining = dict(zip(coordinates, masks[rows, cols].tolist()))
+    # Insert one pixel at a time, as in the previous walker. Bulk copying
+    # the dictionary into a set can change traversal order for tied paths.
+    pixels = set(iter(remaining))
+    nodes = {p for p in pixels if remaining[p].bit_count() != 2}
+
+    def walk(start):
+        y, x = start
+        path = [(x, y)]
+        current = start
+        while remaining[current]:
+            # Lowest set bit preserves the original neighbor tie-breaking.
+            mask = remaining[current]
+            bit = mask & -mask
+            i = bit.bit_length() - 1
+            remaining[current] ^= bit
+            dy, dx = NEIGHBORS_8[i]
+            y, x = y + dy, x + dx
+            current = (y, x)
+            remaining[current] ^= 1 << (7 - i)
+            path.append((x, y))
+            if current in nodes:
+                break
+        return path
+
+    strokes = []
+    for node in nodes:
+        while remaining[node]:
+            strokes.append((walk(node), False))
+    for pixel in pixels - nodes:
+        if remaining[pixel]:
+            strokes.append((walk(pixel), True))
+    return strokes
 
 
 def simplify(points_xy, closed: bool, epsilon_ratio: float):

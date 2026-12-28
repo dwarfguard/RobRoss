@@ -1,6 +1,6 @@
 // RobRoss painting executor: reads painting_paths.json and drives the Aubo i5
 // through MoveIt. Canvas coordinates are millimeters, origin top-left,
-// x right, y down (see RobRoss docs/painting-paths-format.md).
+// x right, y down (see RobRoss docs/reference/painting-paths-format.md).
 //
 // Canvas -> robot mapping: the paper can be anywhere in space - flat on a
 // table, taped to a wall, or on a slanted stand. The canvas frame has x

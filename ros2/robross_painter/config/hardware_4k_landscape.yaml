@@ -66,4 +66,4 @@ painting_executor:
     joint_states_topic: /joint_states
     state_validity_service: /check_state_validity
 
-    dry_run: false
+    dry_run: true

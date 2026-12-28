@@ -157,3 +157,11 @@ def total_travel_distance(strokes_points, home_position=DEFAULT_HOME_POSITION):
         total += math.dist(current, points[0])
         current = points[-1]
     return total
+
+
+def travel_summary(baseline, optimized):
+    """Report absolute travel even when a percentage would be undefined."""
+    summary = f"Pen-up travel: {baseline:.1f}mm baseline -> {optimized:.1f}mm ordered"
+    if baseline:
+        summary += f" ({(1 - optimized / baseline) * 100:.1f}% reduction)"
+    return summary

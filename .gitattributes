@@ -1,0 +1,31 @@
+# Stable text files across Windows authoring and Linux/ROS deployment.
+* text=auto
+.gitignore text eol=lf
+.gitattributes text eol=lf
+CMakeLists.txt text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.repos text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.ino text eol=lf
+*.conf text eol=lf
+*.txt text eol=lf
+*.SLDPRT binary
+*.SLDASM binary
+*.SLDDRW binary
+*.STL binary
+*.STEP binary
+*.DWG binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.jfif binary
+*.npz binary
+*.pdf binary
+*.docx binary
+*.zip binary

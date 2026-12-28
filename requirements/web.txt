@@ -1,0 +1,2 @@
+-r images.txt
+Flask>=2.2

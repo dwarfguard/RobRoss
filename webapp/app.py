@@ -7,7 +7,7 @@ scripts.
 
 Run from the repo root:
 
-    pip install flask
+    python3 -m pip install -r requirements/web.txt
     python3 webapp/app.py
 
 Then open http://127.0.0.1:5050 . Local dev tool only - no auth, binds to
@@ -15,13 +15,12 @@ Then open http://127.0.0.1:5050 . Local dev tool only - no auth, binds to
 this to a network.
 """
 
-import re
 import shutil
 import sys
 from html import escape
 from pathlib import Path
 
-from flask import Flask, redirect, request, send_from_directory, url_for
+from flask import Flask, abort, redirect, request, send_from_directory, url_for
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))  # to import generate_output_gallery below
@@ -47,6 +46,9 @@ def render_upload_form() -> str:
     <label id="image-label">Photo:
       <input type="file" name="image" id="image-input" accept="image/*">
     </label>
+    <label id="api-label">Gemini sends the image to a paid external API. Allow?
+      <input type="checkbox" name="allow_api" value="yes" id="allow-api">
+    </label>
     <button type="submit">Process</button>
   </form>
 </section>
@@ -60,6 +62,11 @@ def render_upload_form() -> str:
     imageLabel.style.display = needsImage ? '' : 'none';
     imageInput.disabled = !needsImage;
     imageInput.required = needsImage;
+    const paid = opt.value === 'gemini_mondrian';
+    document.getElementById('api-label').hidden = !paid;
+    const consent = document.getElementById('allow-api');
+    consent.required = paid;
+    consent.checked = false;
   }}
   routeSelect.addEventListener('change', syncImageField);
   syncImageField();
@@ -71,6 +78,7 @@ EXTRA_STYLE = """
 .upload-form { background: white; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
 .upload-form form { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .upload-form label { display: flex; flex-direction: column; font-size: 0.85rem; color: #555; gap: 0.25rem; }
+.upload-form [hidden] { display: none; }
 .upload-form button { padding: 0.5rem 1rem; border: none; border-radius: 4px; background: #2563eb; color: white; cursor: pointer; }
 .error-box { background: #fff0f0; border: 1px solid #f8d6d6; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; white-space: pre-wrap; font-family: monospace; font-size: 0.85rem; }
 """
@@ -104,6 +112,9 @@ def process():
     if route_key not in route_adapters.ROUTE_ADAPTERS:
         return render_error(f"Unknown route: {route_key!r}")
 
+    if route_key == "gemini_mondrian" and request.form.get("allow_api") != "yes":
+        return render_error("Explicit consent is required for the paid external Gemini API.")
+
     uploaded_file = request.files.get("image")
     try:
         route_adapters.run_route(route_key, uploaded_file)
@@ -133,30 +144,28 @@ def render_error(message: str) -> str:
 
 @app.route("/output/<path:filename>")
 def output_files(filename):
-    return send_from_directory(generate_output_gallery.OUTPUT_DIR, filename)
-
-
-_RUN_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+    parts = filename.split("/")
+    if len(parts) != 2 or not parts[0] or parts[0] in (".", ".."):
+        abort(404)
+    name, artifact = parts
+    gallery = generate_output_gallery
+    directory = gallery.OUTPUT_DIR / name
+    if directory.name != name or directory.parent != gallery.OUTPUT_DIR:
+        abort(404)
+    try:
+        files = gallery.run_files(directory)
+    except (OSError, ValueError, RuntimeError):
+        abort(404)
+    if artifact not in files.values():
+        abort(404)
+    return send_from_directory(directory, artifact)
 
 
 @app.route("/output/<name>/delete", methods=["POST"])
 def delete_run(name):
-    """Deletes a whole output/<name>/ run directory - the smallest unit
-    collect_runs() treats as coherent (a run's painting_paths.json + its
-    preview files belong together; deleting just one would leave the rest
-    orphaned and broken in the gallery). Two independent checks against
-    path traversal: a charset allowlist on the raw name (same convention as
-    route_adapters._slugify()) before it ever touches a path, and an
-    is_relative_to() containment check on the resolved path after."""
-    if not _RUN_NAME_RE.match(name) or ".." in name:
-        return render_error(f"Invalid run name: {name!r}")
-
-    output_dir = generate_output_gallery.OUTPUT_DIR.resolve()
-    run_dir = (output_dir / name).resolve()
-    if run_dir == output_dir or output_dir not in run_dir.parents:
-        return render_error(f"Refusing to delete outside output/: {name!r}")
-    if not run_dir.is_dir():
-        return render_error(f"No such run: {name!r}")
+    run_dir = generate_output_gallery.OUTPUT_DIR / name
+    if not generate_output_gallery.is_upload(run_dir):
+        return render_error("Only web panel uploads can be deleted.")
 
     shutil.rmtree(run_dir)
     generate_output_gallery.main()  # keep the static output/index.html in sync too
