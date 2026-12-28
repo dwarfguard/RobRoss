@@ -8,7 +8,7 @@
     },
     "sketch": {
       "scripts": ["Image_Process/sketch/generate_sketch_paths.py"],
-      "tests": null,
+      "tests": "Image_Process/sketch/tests",
       "requirements": "requirements/images.txt"
     },
     "image_to_mondrian": {

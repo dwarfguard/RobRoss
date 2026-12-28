@@ -106,7 +106,7 @@ def main():
     generate_parser.add_argument("--source", help="Source-image override (paths relative to repo root)")
     generate_parser.add_argument("--allow-api", action="store_true")
     tests = commands.add_parser("test", help="Run route suites in separate Python processes")
-    tests.add_argument("--suite", action="append", help="mondrian, image_to_mondrian, gemini_mondrian, line_art or project; repeatable")
+    tests.add_argument("--suite", action="append", help="mondrian, sketch, image_to_mondrian, gemini_mondrian, line_art or project; repeatable")
     tests.add_argument("--with-ros", action="store_true")
     args = parser.parse_args()
     try:

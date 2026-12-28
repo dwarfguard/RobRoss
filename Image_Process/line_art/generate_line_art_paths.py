@@ -42,7 +42,7 @@ from line_tracing import (
     simplify,
     skeletonize_mask,
 )
-from path_ordering import order_strokes, total_travel_distance
+from path_ordering import order_strokes, total_travel_distance, travel_summary
 from path_validation import validate_painting_paths
 
 DEFAULT_CONFIG_FILE = "configs/line_art_demo_a4.json"
@@ -322,10 +322,7 @@ def main() -> None:
         file.write(svg_content)
     print(f"Generated {svg_output_file}")
 
-    print(
-        f"Pen-up travel: {baseline_travel:.1f}mm baseline -> {optimized_travel:.1f}mm ordered "
-        f"({(1 - optimized_travel / baseline_travel) * 100:.1f}% reduction)"
-    )
+    print(travel_summary(baseline_travel, optimized_travel))
 
     for warning in validation["warnings"]:
         print(f"Validation warning: {warning}")

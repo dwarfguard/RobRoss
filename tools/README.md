@@ -26,8 +26,8 @@ isolation, helper AST equality, dry-run hardware defaults and experiment hashes.
 `--validate-paths` also applies the current path validator to all tracked command
 files; a stored `validation` badge is never treated as fresh evidence.
 
-`test` runs each route's unittest directory in a separate process. `sketch/`
-has no test suite on `sai`; its feature branch has newer tests. Install `requirements/dev.txt`
+`test` runs each route's unittest directory in a separate process. Use
+`--suite sketch` for pixel graph and travel reporting tests. Install `requirements/dev.txt`
 for the project suite, which generates all four offline routes and checks
 gallery discovery, reference preservation, web deletion rules and API consent. `--with-ros` requires a sourced ROS workspace and adds the ROS Python
 suite; full C++/ament coverage still needs `colcon test`.

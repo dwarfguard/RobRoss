@@ -25,7 +25,7 @@ from pathlib import Path
 
 from canny_edges import extract_strokes, simplify
 from config_loader import DEFAULT_CANNY_THRESHOLD1, DEFAULT_CANNY_THRESHOLD2, DEFAULT_SIMPLIFY_EPSILON_RATIO, load_config
-from path_ordering import order_strokes, total_travel_distance
+from path_ordering import order_strokes, total_travel_distance, travel_summary
 from path_validation import validate_painting_paths
 
 DEFAULT_CONFIG_FILE = "configs/sketch_demo_a4.json"
@@ -278,10 +278,7 @@ def main() -> None:
         file.write(svg_content)
     print(f"Generated {svg_output_file}")
 
-    print(
-        f"Pen-up travel: {baseline_travel:.1f}mm baseline -> {optimized_travel:.1f}mm ordered "
-        f"({(1 - optimized_travel / baseline_travel) * 100:.1f}% reduction)"
-    )
+    print(travel_summary(baseline_travel, optimized_travel))
 
     for warning in validation["warnings"]:
         print(f"Validation warning: {warning}")

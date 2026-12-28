@@ -10,18 +10,13 @@ the same `painting_paths.json` command vocabulary the ROS 2 executor
 (`ros2/robross_painter`) already understands, instead of that branch's own
 bespoke `{"canvas_size", "tools": [...]}` shape.
 
-**Only this route needs third-party dependencies** — `opencv-python`,
-`numpy`, and `scikit-image` for Canny edge detection and skeletonization.
-`mondrian/` stays pure standard library; this is a deliberate,
-folder-scoped exception (see root `CLAUDE.md`). On this project's Ubuntu
-22.04 / ROS 2 Humble setup, all three are plain apt packages:
+Install the image dependencies from the repository root and run the isolated
+sketch tests with Python 3.10 or newer.
 
 ```bash
-sudo apt-get install -y python3-opencv python3-numpy python3-skimage
+python -m pip install -r requirements/images.txt
+python tools/robross.py test --suite sketch
 ```
-
-(`python3-opencv` and `python3-numpy` are commonly already present as ROS
-dependencies; `python3-skimage` usually needs installing explicitly.)
 
 ## Pipeline
 
@@ -35,6 +30,21 @@ Config profile (configs/*.json)
 Unlike `mondrian/`, there is no intermediate `painting_plan.json` step —
 there's no vector design to describe first, so `generate_sketch_paths.py`
 goes straight from traced pixel strokes to the final command list.
+
+### Tracing performance
+
+Each skeleton pixel has up to eight neighbors. A 3 x 3 OpenCV filter encodes
+those neighbors in a byte. Walking an edge clears the corresponding bit at
+both ends. At a junction the lowest remaining bit preserves the original
+neighbor priority. Zero padding prevents edges from wrapping across borders.
+The tests independently enumerate pixel pairs to detect missing or repeated edges.
+
+Run `python Image_Process/sketch/benchmark.py --repeats 3` to time the apple,
+robot and cityscape images at Canny thresholds 100 and 200. The reported median
+includes image decoding, edge detection, skeletonization and tracing. It excludes
+simplification, ordering, serialization and physical execution. Compare timings
+on the same host with the same dependency versions. The benchmark also checks
+that repeated runs produce identical raw strokes.
 
 ### Usage
 
