@@ -186,7 +186,7 @@ outlines with a small notch even after the node-clustering fix above.
 `main()` orders the strokes, then `build_commands()` turns each ordered
 stroke into one `move_to -> lower_tool -> paint_path -> lift_tool`
 sequence — **one continuous `paint_path` per traced line**, not one
-`paint_stroke` per point pair like `sketch/`: a diagram's outline or a
+`paint_stroke` per point pair: a diagram's outline or a
 hatching mark is one continuous pen-down motion, matching how
 `Image_Process/mondrian/generate_painting_paths.py` treats curved/long
 lines (see `docs/painting-paths-format.md`). A single

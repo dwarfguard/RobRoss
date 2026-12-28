@@ -55,7 +55,7 @@ separation between artwork generation, path generation, validation, and robot ex
   legacy), `render_svg()` and `build_painting_plan()` consume the same geometry. Full architecture
   at `Image_Process/mondrian/README.md`.
 - **sketch/**: Traces edges from a source bitmap — Canny edge detection + skeletonization +
-  pixel-graph walk to centerlines → ordered `paint_stroke` segments. Full architecture at
+  pixel-graph walk to centerlines → one ordered `paint_path` per traced line. Full architecture at
   `Image_Process/sketch/README.md`.
 - **image_to_mondrian/**: Classical (non-ML) color-quantization + connected-component pipeline —
   quantizes a photo to the robot's actual 5-color pen palette, segments same-color regions, fully
@@ -73,8 +73,8 @@ separation between artwork generation, path generation, validation, and robot ex
   luminance threshold → `skimage.morphology.skeletonize` → pixel-graph walk to centerlines → spur
   pruning → simplify. Deliberately **not** Canny (`sketch/`'s approach): a stroke with real width
   gives Canny two edges, one per side, which skeletonize into two parallel duplicate lines instead
-  of one true centerline. Emits one `paint_path` (continuous polyline) per traced line, unlike
-  `sketch/`'s per-segment `paint_stroke`. Full architecture at `Image_Process/line_art/README.md`.
+  of one true centerline. Emits one `paint_path` (continuous polyline) per traced line, like
+  `sketch/`. Full architecture at `Image_Process/line_art/README.md`.
 
 ### Byte-for-byte copied modules
 
@@ -132,6 +132,7 @@ python3 -m unittest discover Image_Process/mondrian/tests
 python3 -m unittest discover Image_Process/image_to_mondrian/tests
 python3 -m unittest discover Image_Process/gemini_mondrian/tests
 python3 -m unittest discover Image_Process/line_art/tests
+python3 -m unittest discover Image_Process/sketch/tests
 
 # Regenerate the static output gallery
 python3 generate_output_gallery.py

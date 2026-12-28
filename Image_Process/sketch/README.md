@@ -97,9 +97,9 @@ origin, so no axis flip is needed (unlike the `raymond` branch's
 `config_loader.py` requires `"top-left"`, same as `mondrian/`).
 
 `main()` orders the strokes, then `build_commands()` turns each ordered
-stroke into one `move_to -> lower_tool -> paint_stroke (x N) -> lift_tool`
-sequence — one straight `paint_stroke` per consecutive point pair, since a
-curved traced line becomes multiple straight strokes (see
+stroke into one `move_to -> lower_tool -> paint_path -> lift_tool` sequence.
+The `paint_path` runs through every point of the traced line, so the robot
+draws it as one trajectory instead of stopping after each segment (see
 `docs/painting-paths-format.md`). A single `select_tool`/`dip_paint`
 (black) is emitted once up front, since this route only ever produces one
 monochrome pen tool.
