@@ -75,6 +75,34 @@ def generate(args):
     return 0
 
 
+def demo(open_preview=False):
+    """Generate a fresh A4 preview and compare its commands with the reference."""
+    profile = "demo_v1_a4_pen"
+    output = ROOT / "output" / f"local_preview_{uuid.uuid4().hex[:8]}"
+    result = generate(argparse.Namespace(profile=profile, seed=123, output_dir=output,
+                                         source=None, allow_api=False))
+    if result:
+        return result
+    files = profile_config(profile)["output"]
+    name = files["painting_paths_file"]
+    reference = json.loads((ROOT / "output" / profile / name).read_text(encoding="utf-8"))
+    paths = json.loads((output / name).read_text(encoding="utf-8"))
+    commands = paths["commands"]
+    if not paths["validation"]["passed"] or not commands or commands != reference["commands"]:
+        raise ValueError("Demo commands failed validation or differ from the A4 reference.")
+    preview = output / files["path_animation_svg_file"]
+    if not preview.is_file():
+        raise ValueError("Missing animated preview.")
+    count = sum(c["command"] == "paint_path" for c in commands)
+    print(f"A4 demo passed: {len(commands)} commands, {count} continuous paths.")
+    print(f"Open in a browser: {preview.as_uri()}")
+    if open_preview:
+        import webbrowser
+        if not webbrowser.open(preview.as_uri()):
+            print("No browser available. Open the file above manually.")
+    return 0
+
+
 def test(args):
     suites = {key: value["tests"] for key, value in MANIFEST["routes"].items() if value["tests"]}
     suites["project"] = "tests"
@@ -96,6 +124,8 @@ def test(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    preview = commands.add_parser("demo", help="Generate and verify the offline A4 demo")
+    preview.add_argument("--open", action="store_true", help="Open the local animation in your browser")
     commands.add_parser("profiles", help="List artwork profiles and their routes")
     check = commands.add_parser("check", help="Check layout, links, configs, helpers and artifact hashes")
     check.add_argument("--validate-paths", action="store_true", help="Revalidate all committed command JSON files")
@@ -110,6 +140,8 @@ def main():
     tests.add_argument("--with-ros", action="store_true")
     args = parser.parse_args()
     try:
+        if args.command == "demo":
+            return demo(args.open)
         if args.command == "profiles":
             for path in sorted((ROOT / "configs").glob("*.json")):
                 config = profile_config(path.stem)

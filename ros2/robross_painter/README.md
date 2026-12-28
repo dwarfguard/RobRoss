@@ -12,8 +12,7 @@ fake-hardware testing in RViz and calibrated real-arm operation.
 | [Hardware run guide](../../docs/guides/hardware-run.md) | Required real-arm procedure and abort rules |
 | [Path format](../../docs/reference/painting-paths-format.md) | Canvas coordinates and command schema |
 
-The repository [root README](../../README.md) contains the workspace import and
-build instructions. This package is built from
+Follow the [ROS workspace guide](../../docs/guides/setup-ros2.md) for import and build instructions. This package is built from
 `RobRoss/ros2/robross_painter` as a normal colcon package alongside the Aubo
 driver and MoveIt configuration.
 

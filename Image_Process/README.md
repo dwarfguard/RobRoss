@@ -1,51 +1,34 @@
-# Artwork Generation
+# Choose an artwork route
 
-Each subdirectory contains one self-contained artwork-generation approach with
-its scripts, tests, and documentation.
+[Setup](../docs/guides/getting-started.md) · [All profiles](../configs/README.md) · [Output files](../output/README.md)
 
-| Module | Purpose | Status |
+| Input | Method | Example profile |
 | --- | --- | --- |
-| [mondrian](mondrian/README.md) | Generate Mondrian-style artwork, robot paths, and SVG previews. | Active Demo v1 pipeline |
-| [sketch](sketch/README.md) | Canny-edge outline tracing of source images → painting paths. | Optional software route |
-| [image_to_mondrian](image_to_mondrian/README.md) | Photo quantized to 5-color palette, region-filled with black grid lines. | Optional software route |
-| [gemini_mondrian](gemini_mondrian/README.md) | Gemini image-to-image Mondrian restyle + standalone vectorization. | Optional software route |
-| [line_art](line_art/README.md) | Clean line-art/illustration tracing via threshold + skeletonize (not Canny). | Optional software route |
+| No image | [Mondrian](mondrian/README.md) generates a geometric design. The default needs only Python. | [demo_v1_a4_pen](../configs/demo_v1_a4_pen.json) |
+| Photograph | [Sketch](sketch/README.md) detects edges and traces outlines. | [sketch_demo_a4](../configs/sketch_demo_a4.json) |
+| Clean illustration | [Line art](line_art/README.md) traces the center of each line to avoid double outlines. | [line_art_demo_a4](../configs/line_art_demo_a4.json) |
+| Photograph with color | [Color fill](image_to_mondrian/README.md) groups regions into a five-color palette and draws their borders. | [image_to_mondrian_demo_a4](../configs/image_to_mondrian_demo_a4.json) |
+| Photograph for external restyling | [Gemini](gemini_mondrian/README.md) sends the image to a paid API before local vectorization. | [gemini_mondrian_demo_a4](../configs/gemini_mondrian_demo_a4.json) |
 
-New generation approaches should be added as sibling directories instead of
-being folded into `mondrian/`.
+## Try your own image
 
-Scripts are run from the repository root. They read profiles from `configs/`
-and write generated files to `output/`; see the
-[Mondrian pipeline guide](mondrian/README.md) for commands.
-```text
-Image_Process/
-  mondrian/           Recursive-subdivision Mondrian-style line/block artwork
-                      generator + path generator (see mondrian/README.md).
-  sketch/             Canny-edge outline tracing of an arbitrary source image,
-                      straight into painting_paths.json (see sketch/README.md).
-  image_to_mondrian/  Photo quantized to a 5-color palette (the robot's actual
-                      pens), segmented and fully filled, plus black grid lines
-                      (see image_to_mondrian/README.md).
-  gemini_mondrian/    Gemini image-to-image Mondrian-style restyle, then its own
-                      simplified quantize/segment/fill/border-trace pipeline
-                      (see gemini_mondrian/README.md).
-  line_art/           Already-clean line-art/technical-illustration tracing via
-                      threshold + skeletonize (not Canny - avoids double-edge
-                      artifacts on strokes with real width; see line_art/README.md).
+Install the [image dependencies](../requirements/README.md), then run from the
+repository root with your environment's Python. Replace the example file with
+your own path. Quote filenames containing spaces.
+
+```sh
+python tools/robross.py generate --profile sketch_demo_a4 --source Image_Process/assets/apple.png --output-dir output/local_apple
+python generate_output_gallery.py
 ```
 
-More algorithms are welcome as additional sibling folders here — each new
-approach gets its own subfolder rather than growing inside an existing one.
+Open `output/index.html` in your browser. Choose a new `output/local_<name>`
+for each run. Omit `--source` to use the sample in the profile.
+The CLI requires `--allow-api` for Gemini. The other four routes run locally.
 
-`sketch/`, `image_to_mondrian/`, and `line_art/` are the subfolders with
-third-party dependencies for image loading/quantization/edge-detection —
-`opencv-python` + `numpy` for all three, plus `scikit-image` for `sketch/`
-and `line_art/` (both use a skeletonization-based line tracer;
-`image_to_mondrian/` traces outlines via `cv2.findContours` instead, so it
-doesn't need it). `mondrian/` stays pure standard library. See each folder's
-README.md for the install command.
+## Adding a route
 
-Every route reads its config profiles from the repo-root `configs/`
-directory and writes to the repo-root `output/` directory (all
-CWD-relative paths in the scripts, so they're run from the repo root — see
-each folder's README.md).
+Keep each algorithm in its own folder. Register its scripts and tests in the
+[manifest](../tools/project_manifest.json) and update the [web adapter](../webapp/route_adapters.py).
+Run routes in separate processes because their local modules share names.
+See the [command format](../docs/reference/painting-paths-format.md) for the
+interface to the robot executor.

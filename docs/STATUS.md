@@ -34,4 +34,4 @@ July success narrative must be read in the context of the later August failure
 report. No robot motion was performed for this organization work. Unattended
 contact is not approved by this assessment.
 
-See [OWNER_REVIEW](OWNER_REVIEW.md) for the specific unresolved decisions.
+See [OWNER_REVIEW](maintenance/OWNER_REVIEW.md) for the specific unresolved decisions.

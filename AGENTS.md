@@ -13,7 +13,7 @@ making changes. Use `CONTRIBUTING.md` for repository workflow and verification.
   reviewed migration updates all consumers.
 - Use `python tools/robross.py check` and isolated suite runs; report ROS/hardware
   checks that cannot be performed instead of presenting them as passed.
-- Record unresolved owner decisions in `docs/OWNER_REVIEW.md`.
+- Record unresolved owner decisions in `docs/maintenance/OWNER_REVIEW.md`.
 - This repository is public. Keep personal details, private links, unpublished
   media and personal career materials out of files, commits and pull requests.
   Use project-level descriptions and public contact aliases. Obtain explicit

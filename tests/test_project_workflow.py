@@ -30,6 +30,32 @@ class ProjectWorkflowTests(unittest.TestCase):
                               capture_output=True, text=True, encoding="utf-8",
                               env=dict(os.environ, PYTHONUTF8="1"))
 
+    def test_demo_repeats_without_overwriting_and_opens_only_on_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "output").mkdir()
+            shutil.copytree(ROOT / "configs", root / "configs")
+            profile = "demo_v1_a4_pen"
+            reference = root / "output" / profile
+            reference.mkdir()
+            shutil.copyfile(ROOT / "output" / profile / "painting_paths.json",
+                            reference / "painting_paths.json")
+            # Run the real scripts against a disposable checkout.
+            shutil.copytree(ROOT / "Image_Process/mondrian", root / "Image_Process/mondrian",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            with patch.object(robross, "ROOT", root), patch("webbrowser.open") as launch:
+                self.assertEqual(robross.demo(), 0)
+                launch.assert_not_called()
+                self.assertEqual(robross.demo(open_preview=True), 0)
+                previews = list(root.glob("output/local_preview_*/path_animation.svg"))
+                self.assertEqual(len(previews), 2)
+                launch.assert_called_once()
+                self.assertIn(launch.call_args.args[0], [p.as_uri() for p in previews])
+                (reference / "painting_paths.json").write_text('{"commands":[]}')
+                with self.assertRaisesRegex(ValueError, "differ"):
+                    robross.demo(open_preview=True)
+                launch.assert_called_once()
+
     def test_profile_listing_from_another_working_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             result = self.invoke("profiles", cwd=directory)
@@ -82,6 +108,16 @@ class ProjectWorkflowTests(unittest.TestCase):
                 for _ in range(2):
                     self.assertEqual(robross.generate(args), 1)
                 self.assertEqual(len(list(root.glob("output/local_failed/*/_config.json"))), 2)
+
+    def test_navigation_checks_nested_links_and_sections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "README.md"
+            path.write_text("# Run the Demo\n[![image](missing.svg)](guide.md)\n"
+                            "[demo](#run-the-demo) [old](#old)")
+            errors = list(check_repository.markdown_errors(path))
+            self.assertEqual(len(errors), 3)
+            for target in ("missing.svg", "guide.md", "#old"):
+                self.assertTrue(any(target in error for error in errors))
 
     def test_missing_worktree_file_fails_check(self):
         with patch.object(check_repository, "repository_files", return_value=["missing.cpp"]), patch("sys.stderr"):

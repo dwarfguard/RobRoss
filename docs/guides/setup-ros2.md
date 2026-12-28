@@ -93,7 +93,7 @@ maintainer identifies and pins the reviewed controller repository and commit
 alongside the driver. Use a separate clean workspace. Verify both packages with
 `colcon list` before building and check the resolved controller prefix after
 sourcing the overlay. Archive the controller SHA, source patches and build
-results with the other revisions. See [open decisions](../OWNER_REVIEW.md).
+results with the other revisions. See [open decisions](../maintenance/OWNER_REVIEW.md).
 
 > **Real hardware:** Never rely on the painter's default calibration; it is an
 > RViz-only virtual wall. A real-arm launch must explicitly provide a reviewed

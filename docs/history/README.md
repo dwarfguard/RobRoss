@@ -9,3 +9,5 @@
 Historical absolute paths, machine-specific values, and evidence statements are
 retained as records of those sessions. Use [current status](../STATUS.md), not
 a historical report, to determine the remaining qualification work.
+
+[Archived notes](archive/README.md) preserve unclassified historical material.

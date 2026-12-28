@@ -7,7 +7,7 @@ scripts.
 
 Run from the repo root:
 
-    pip install flask
+    python3 -m pip install -r requirements/web.txt
     python3 webapp/app.py
 
 Then open http://127.0.0.1:5050 . Local dev tool only - no auth, binds to

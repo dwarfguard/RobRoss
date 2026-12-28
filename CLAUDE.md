@@ -1,5 +1,5 @@
 > Navigation update (2026-12-09): read [current status](docs/STATUS.md),
-> [owner review](docs/OWNER_REVIEW.md), and [the project map](docs/PROJECT_MAP.md).
+> [owner review](docs/maintenance/OWNER_REVIEW.md), and [the project map](docs/PROJECT_MAP.md).
 > The July hardware report is historical. Use `tools/robross.py` for isolated
 > software checks and local generation; preserve existing direct route CLIs.
 
@@ -11,8 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 RobRoss is a robot-arm art project (Aubo i5). The active target is **Demo v1**: prove the robot
 can reliably draw a preprocessed Mondrian-style line drawing with a pen on A4 paper — no color,
-no paint, no real-time AI. Read `README.md` first; it's the authoritative project overview
-(bilingual EN/中文) and is kept up to date with current scope/non-goals. `AGENTS.md` points to the
+no paint, no real-time AI. Read `README.md` first; it's the authoritative project overview and is kept up to date with current scope/non-goals. `AGENTS.md` points to the
 same set of "read these first" docs.
 
 Treat Demo v1 A4 pen drawing as the active requirement. Do not treat the legacy 12-inch colored
@@ -199,8 +198,8 @@ Config field references live in each route's README.
 ## Repo layout
 
 - `configs/` — pipeline config profiles (see above).
-- `docs/` — `Rob_Ross_Prototype_v1.md` (current prototype source of truth),
-  `painting-paths-format.md` (path JSON schema), `hardware_run_guide.md` (staged real-arm
+- `docs/` — `requirements/prototype-v1.md` (current prototype source of truth),
+  `reference/painting-paths-format.md` (path JSON schema), `guides/hardware-run.md` (staged real-arm
   workflow), and `docs/history/2026-07-31-hardware-status.md` (historical hardware evidence; current assessment in `docs/STATUS.md`).
 - `Image_Process/` — one subfolder per artwork-generation algorithm. New generation approaches
   get their own sibling subfolder rather than growing inside an existing one. See

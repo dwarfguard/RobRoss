@@ -31,6 +31,32 @@ def implementation(path):
     return ast.dump(tree, include_attributes=False)
 
 
+def markdown_errors(path):
+    """Check relative inline links, including linked thumbnails and heading links."""
+    content = path.read_text(encoding="utf-8")
+    for link in re.findall(r'\]\(([^)]+)\)', content):
+        if re.match(r'[A-Za-z][A-Za-z0-9+.-]*:|^/|^<', link):
+            continue
+        filename, _, anchor = link.partition("#")
+        target = path.parent / unquote(filename) if filename else path
+        if not target.exists():
+            yield f"Broken local link: {path.name} -> {link}"
+        elif anchor and target.is_file() and target.suffix == ".md":
+            # Repository headings use GitHub's simple ATX heading syntax.
+            headings = re.findall(r"^#{1,6} +(.+)$", target.read_text(encoding="utf-8"), re.M)
+            slugs = set()
+            for heading in headings:
+                base = re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
+                slug = base
+                suffix = 0
+                while slug in slugs:
+                    suffix += 1
+                    slug = f"{base}-{suffix}"
+                slugs.add(slug)
+            if unquote(anchor) not in slugs:
+                yield f"Missing section: {path.name} -> {link}"
+
+
 def check(validate_paths=False):
     errors = []
     files = []
@@ -54,14 +80,7 @@ def check(validate_paths=False):
             except (SyntaxError, UnicodeError) as error:
                 errors.append(f"Python syntax/encoding: {relative}: {error}")
         if path.suffix == ".md":
-            content = path.read_text(encoding="utf-8")
-            for match in re.finditer(r'!?\[[^\]]*\]\(([^)]+)\)', content):
-                link = match.group(1)
-                if re.match(r'[A-Za-z][A-Za-z0-9+.-]*:|^/|^<', link):
-                    continue
-                destination = unquote(link.split("#", 1)[0])
-                if destination and not (path.parent / destination).exists():
-                    errors.append(f"Broken local link: {relative} -> {destination}")
+            errors.extend(markdown_errors(path))
         if path.suffix == ".json":
             try:
                 json.loads(path.read_text(encoding="utf-8"))

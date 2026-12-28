@@ -1,7 +1,8 @@
 # Contributing
 
-Start with [STATUS](docs/STATUS.md), [the project map](docs/PROJECT_MAP.md), and
-[CLAUDE.md](CLAUDE.md) for detailed route/executor constraints.
+Start with [development setup](docs/guides/getting-started.md#development) and the
+[project map](docs/PROJECT_MAP.md). See [current status](docs/STATUS.md) for
+hardware limits and [implementation notes](CLAUDE.md) for route isolation.
 
 ## Make a change
 

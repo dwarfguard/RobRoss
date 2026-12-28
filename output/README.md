@@ -1,4 +1,8 @@
-# Generated Artifacts
+# Generated artifacts
+
+Run `python generate_output_gallery.py` from the root and open `output/index.html`
+in your browser. Use the [offline demo](../docs/guides/getting-started.md#offline-demo)
+to add a fresh preview without installing image dependencies.
 
 Committed paths are reference data, not general permission for hardware motion.
 Stored `validation.passed` fields describe generation-time validation and must
@@ -7,6 +11,7 @@ not be read as a current hardware qualification result.
 | Location | Role | Policy |
 | --- | --- | --- |
 | `<profile-name>/` | Reference paths/previews for `configs/*.json` | Intentionally tracked; do not overwrite casually |
+| `local_preview_<id>/` | Verified A4 drawing from `demo` | Ignored, one folder per run |
 | `local_<profile-name>/` | New wrapper-generated local run with `_config.json` | Ignored; reproducible preview workspace |
 | `local_failed/<id>/` | Incomplete CLI outputs retained for diagnosis | Ignored and excluded from the gallery |
 | `upload_*/` | Local web-panel uploads and runs | Ignored; contains user inputs |

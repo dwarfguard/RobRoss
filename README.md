@@ -1,101 +1,51 @@
-# RobRoss · Robot drawing from image to motion
+# RobRoss
 
-RobRoss explores how a robot can draw reliably on real paper. The challenge
-is to preserve the artist's lines as the pen lifts, changes direction and
-returns to a surface that may be slightly tilted or uneven.
+RobRoss turns images or generated designs into **robot drawing paths** in millimeters. A ROS 2 and MoveIt executor maps those paths onto
+paper for an Aubo i5 arm.
 
-A Python planner orders strokes in millimeters. A separate ROS 2 Humble
-and MoveIt executor maps them
-onto a taught canvas for an Aubo i5. You can generate, inspect and benchmark
-the paths on a laptop with **Python 3.10+**. The A4 demo needs no robot, API key
-or third-party package.
+[Get started](docs/guides/getting-started.md) · [Artwork routes](Image_Process/README.md) · [Robot setup](ros2/README.md) · [Project map](docs/PROJECT_MAP.md) · [All docs](docs/README.md)
 
-| Procedural lines | Sketch from a photo | Color regions |
-| --- | --- | --- |
-| ![A4 drawing with dashed pen-up travel](output/demo_v1_a4_pen/path_preview.svg) | ![Apple edges traced as pen strokes](output/sketch_demo_a4/sketch_path_preview.svg) | ![Quantized regions drawn as fills](output/image_to_mondrian_demo_a4/image_to_mondrian_path_preview.svg) |
+| Generated lines | Photo outlines | Color fills |
+| :---: | :---: | :---: |
+| [![A4 lines and pen-up travel](output/demo_v1_a4_pen/path_preview.svg)](Image_Process/mondrian/README.md) | [![Apple traced from a photo](output/sketch_demo_a4/sketch_path_preview.svg)](Image_Process/sketch/README.md) | [![Quantized regions filled with pen strokes](output/image_to_mondrian_demo_a4/image_to_mondrian_path_preview.svg)](Image_Process/image_to_mondrian/README.md) |
 
-These are software previews. The physical baseline is a monochrome pen on A4.
-A [July session](docs/history/2026-07-31-hardware-status.md) recorded a supervised
-drawing. [August tests](docs/history/2026-08-11-12-root-cause-findings.md)
-exposed stale robot feedback and clock jumps. The current build still needs
-[physical qualification](docs/STATUS.md).
+## Run the demo
 
-## Run the offline demo
+With **Python 3.10+**, run this from the repository root. The demo uses the
+standard library and works offline without a robot or API key.
 
-From the repository root, run
-
-```bash
-python tools/robross.py generate --profile demo_v1_a4_pen --seed 123
-python Image_Process/mondrian/benchmark.py
-python tools/robross.py test --suite mondrian
+```sh
+python tools/robross.py demo --open
 ```
 
-Open `output/local_demo_v1_a4_pen/path_preview.svg`. Solid lines show strokes
-and dashed lines show travel with the pen raised. Seed 123 produces **22 commands
-and five continuous paths**. Compare the [reference JSON](output/demo_v1_a4_pen/painting_paths.json)
-with the [animated sequence](output/demo_v1_a4_pen/path_animation.svg).
-The CLI prints the file hash. For a second run, add `--output-dir output/local_second`
-to the generation command. Failed runs move to `output/local_failed/` for diagnosis.
+Use `python3` on macOS or Linux if needed. A browser opens a local animation.
+The demo compares **22 commands and 5 continuous paths** with the
+[reference drawing](output/demo_v1_a4_pen/painting_paths.json).
+Each run gets its own folder. Omit `--open` on a headless machine.
 
-## How much travel does ordering save?
+**Need a checkout?** [Download and setup instructions for Windows, macOS and Linux](docs/guides/getting-started.md).
 
-Across 100 A4 layouts, the [planner](Image_Process/mondrian/path_optimizer.py)
-reduced mean pen-up XY travel from **2,129.76 mm to 544.65 mm** compared with
-drawing lines as generated. It joins neighboring endpoints, then picks the
-nearest end of the next path. Four of 1,131 segments shifted at a join, by
-at most 0.36 mm. The **74.4% reduction** measures geometric distance only.
-[Reproduce the benchmark and inspect its limits](Image_Process/mondrian/README.md#travel-benchmark).
+## Choose a workflow
 
-## Inspect the engineering
-
-- [Path format](docs/reference/painting-paths-format.md) and [validation](Image_Process/mondrian/path_validation.py) separate drawing geometry from robot calibration.
-- [Motion translation](docs/reference/motion-translation.md) explains how paper coordinates become robot poses. [Executor checks](ros2/robross_painter/src/executor_safety.cpp) and [their tests](ros2/robross_painter/test/test_executor_safety.cpp) cover the motion boundary.
-- [Six recorded failures](docs/history/2026-08-11-12-root-cause-findings.md) show why a recent message timestamp alone cannot establish fresh joint feedback. [The remediation plan](docs/plans/hardware-remediation.md) tracks the response.
-
-## Try the image routes and local panel
-
-```bash
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements/dev.txt
-python tools/robross.py profiles
-python tools/robross.py generate --profile sketch_demo_a4
-python tools/robross.py check --validate-paths
-python tools/robross.py test
-python webapp/app.py
-```
-
-The repository check requires a Git checkout. Open [the local panel](http://127.0.0.1:5050). Gemini API access and optional
-face protection require separate dependencies; see [requirements](requirements/README.md).
-Software tests and previews do not move the arm.
-
-## Find the right entry point
-
-| Goal | Entry point |
+| I want to… | Start here |
 | --- | --- |
-| Understand the layout and component maturity | [Project map](docs/PROJECT_MAP.md) |
-| Read documentation by purpose | [Documentation index](docs/README.md) |
-| Review decisions requiring the owner | [Owner review](docs/OWNER_REVIEW.md) |
-| Review this cleanup and validation | [Organization review](docs/ORGANIZATION_REVIEW.md) |
-| Generate artwork using any of five routes | [Artwork routes](Image_Process/README.md) |
-| Choose an artwork or robot profile | [Artwork configs](configs/README.md) / [robot configs](ros2/robross_painter/config/README.md) |
-| Build the ROS workspace and use fake hardware | [Workspace setup](docs/guides/setup-ros2.md) / [painter guide](ros2/robross_painter/README.md) |
-| Prepare a supervised hardware session | [Current qualification status](docs/STATUS.md) then [hardware procedure](docs/guides/hardware-run.md) |
-| Use the arm-mounted camera | [Eye-in-hand](eye_in_hand/README_EN.md) and [calibration provenance](eye_in_hand/CALIBRATION_RECORDS.md) |
-| Find CAD, firmware, or deployment files | [CAD](CAD/README.md) / [firmware](firmware/README.md) / [deployment](deployment/README.md) |
-| Find generated reference or experimental paths | [Output index](output/README.md) |
-| Review unmerged work on other branches | [Branch inventory](docs/BRANCHES.md) |
+| Draw from a photo or illustration | [Image setup and local panel](docs/guides/getting-started.md#images-and-local-panel) · [Choose a profile](configs/README.md) |
+| Inspect generated files | [Outputs and gallery](output/README.md) · [Command format](docs/reference/painting-paths-format.md) |
+| Understand the planner | [Stroke ordering](Image_Process/mondrian/path_optimizer.py) · [Sketch tracing](Image_Process/sketch/README.md#tracing-performance) |
+| Simulate arm motion | [ROS 2 workspace](docs/guides/setup-ros2.md) · [RViz walkthrough](ros2/robross_painter/README.md#run-in-rviz) |
+| Develop and test | [Contributing](CONTRIBUTING.md) · [CLI and tests](tools/README.md) |
 
-## Working conventions
+## How it works
 
-Artwork configs describe paper-space geometry: millimeters, top-left origin,
-x right, y down. Robot calibration and motion limits belong in the ROS package.
-The [path format](docs/reference/painting-paths-format.md) separates generation
-from execution. Route folders remain independent; their similarly named modules
-must run in separate processes. See [contributor guidance](CONTRIBUTING.md)
-and [agent guidance](AGENTS.md).
+1. An [artwork route](Image_Process/README.md) generates lines, traces edges or fills regions.
+2. The planner joins and orders strokes. The [validator](Image_Process/mondrian/path_validation.py) checks canvas bounds and pen state.
+3. The [robot executor](docs/reference/motion-translation.md) converts paper coordinates into tool poses using a taught canvas.
 
-Real hardware requires a reviewed local profile, freshly taught canvas, the
-`start_hardware_stack.sh` clock gate, qualification evidence, and a supervising
-operator. Checked-in hardware profiles now default to `dry_run: true`.
+Across 100 A4 layouts, ordering reduced mean pen-up distance from 2,130 to
+545 mm (**74.4%**). Four of 1,131 segments shifted by up to 0.36 mm at joins.
+[Benchmark method and limits](Image_Process/mondrian/README.md#travel-benchmark)
+
+> [!IMPORTANT]
+> The previews above show software output. The current robot build still needs
+> [physical qualification](docs/STATUS.md) after [feedback and timing failures](docs/history/2026-08-11-12-root-cause-findings.md).
+> Hardware profiles default to dry-run. Review the [hardware procedure](docs/guides/hardware-run.md) before any physical session.

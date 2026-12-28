@@ -9,6 +9,6 @@ These are preserved variants, not approved current-session instructions.
 
 Both describe a shifted hover canvas and a specific machine/network. Do not
 assume the stated clearance or calibration applies to another setup. Review
-[owner decisions](../OWNER_REVIEW.md) and the [current hardware procedure](../guides/hardware-run.md)
+[owner decisions](../maintenance/OWNER_REVIEW.md) and the [current hardware procedure](../guides/hardware-run.md)
 before adapting either. Artifact paths were updated to `output/experiments/`;
 the path data itself is byte-for-byte preserved.

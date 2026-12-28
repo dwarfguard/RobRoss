@@ -6,7 +6,7 @@ certify a robot build or integrate every feature branch.
 
 ## Follow-up review · December 15
 
-The [offline demo](../README.md) now includes a [100-layout benchmark](../Image_Process/mondrian/README.md#travel-benchmark)
+The [offline demo](../../README.md) now includes a [100-layout benchmark](../../Image_Process/mondrian/README.md#travel-benchmark)
 and the approximation it uncovered. Planner geometry is unchanged. The CLI
 prints a command digest and isolates failed runs. The web panel protects
 reference folders and requires Gemini consent. CI adds stored-path validation,
@@ -30,7 +30,7 @@ initial organization pass. See the draft PR for subsequent check results.
 | CAD | Recovered the camera-holder SLDPRT/STL from `main` commit `6237aa0`; rewrote the incomplete CAD index | Preserves additive design work missing from `sai`; assembly paths and duplicate parts remain intact |
 | Camera/firmware/deployment | Added component and calibration-provenance indexes | Preserves hardware-specific data while recording what cannot be inferred remotely |
 | Compatibility | Documented the retired fixed-camera launcher redirect | Keeps its existing entry point without presenting removed tooling as active |
-| Invalid filename | Moved the single-space root file to `archive/notes/performance.txt` | Preserves its exact `performance` note and fixes a Windows checkout blocker |
+| Invalid filename | Moved the single-space root file to `docs/history/archive/notes/performance.txt` | Preserves its exact `performance` note and fixes a Windows checkout blocker |
 | Tooling | Added software-only CLI, repository checker, scoped dependencies, isolated test runner and cross-platform CI definition | Makes generation and organization checks reproducible without merging the independent route modules |
 | Maintenance | Added LF/binary attributes, ignored local runs/environments/bags/secrets, restored missing agent guidance | Keeps machine-local work out of ordinary commits and protects Linux shell line endings; shared editor launch config uses the active Python environment and a loopback-only gallery |
 | Branches | Recorded all eight remote branch heads and ancestry | `sai` is the base, but AI/sketch/web work and older contributor snapshots remain separate for review |
@@ -38,7 +38,7 @@ initial organization pass. See the draft PR for subsequent check results.
 ## Verification performed
 
 Test machine: Windows, Python 3.13. Full resolved software dependencies are
-recorded in [the environment snapshot](validation/software-environment.txt).
+recorded in [the environment snapshot](../validation/software-environment.txt).
 
 | Check | Result |
 | --- | --- |

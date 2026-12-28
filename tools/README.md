@@ -1,4 +1,9 @@
-# Software Maintenance Commands
+# RobRoss command reference
+
+[Setup by platform](../docs/guides/getting-started.md) · [Profiles](../configs/README.md) · [Tests](../tests/README.md)
+
+Run `python tools/robross.py demo --open` to generate and verify the A4 sample.
+Each run creates a new local folder. Omit `--open` for a terminal-only check.
 
 `robross.py` locates the repository relative to its own file, then runs every
 route in its own process with the same Python interpreter. Arguments containing
@@ -21,7 +26,7 @@ you can retry without overwriting the diagnostics. Gemini generation additionall
 Direct module CLIs remain unchanged for advanced use and reference regeneration.
 
 `check_repository.py` checks Python syntax, JSON parsing, local Markdown link
-destinations, filename portability, route config loading, source assets, output
+destinations and heading links, filename portability, route config loading, source assets, output
 isolation, helper AST equality, dry-run hardware defaults and experiment hashes.
 `--validate-paths` also applies the current path validator to all tracked command
 files; a stored `validation` badge is never treated as fresh evidence.
